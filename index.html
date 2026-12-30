@@ -3,24 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gölge Düello 3D — Takla, Palamut &amp; Burgu</title>
+  <title>Gölge Düello 3D — 2–4 Oyuncu</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --parchment: rgba(246, 240, 227, 0.90);
-      --parchment-solid: #f6f0e3;
-      --border: #cfc2aa;
-      --ink: #2a231e;
-      --ink-muted: #6c5d4e;
-      --terracotta: #c8523b;
-      --moss: #3c6e50;
-      --cobalt: #2f4d85;
-      --ochre: #d4942e;
+      --cream: #f7f3eb;
+      --cream-border: #d9cebc;
+      --ink: #2e2924;
+      --ink-muted: #6e6052;
+      --terra: #c45742;
+      --terra-dark: #9c3f2e;
+      --sage: #6f8a75;
+      --sage-dark: #526b57;
+      --gold: #c48823;
     }
 
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -31,13 +30,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #e4dccb;
+      background: #efe9df;
       color: var(--ink);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    .font-mono-timer {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-variant-numeric: tabular-nums;
     }
 
@@ -48,332 +47,414 @@
       touch-action: none;
     }
 
-    .parchment {
-      background: var(--parchment);
+    .glass-card {
+      background: rgba(247, 243, 235, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 28px rgba(42, 35, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--cream-border);
+      box-shadow: 0 10px 28px rgba(46, 41, 36, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72);
     }
 
-    .btn-primary {
-      background: #c8523b;
-      color: #fbf6ec;
-      border: 1px solid #9f3d2a;
-      box-shadow: 0 4px 12px rgba(200, 82, 59, 0.28);
-      transition: transform 0.12s ease, background-color 0.14s ease, box-shadow 0.14s ease;
-    }
-    .btn-primary:hover { background: #b44630; transform: translateY(-1px); }
-    .btn-primary:active { transform: translateY(1px); }
-
-    .btn-moss {
-      background: #3c6e50;
-      color: #f6f3eb;
-      border: 1px solid #2e563e;
-      box-shadow: 0 4px 12px rgba(60, 110, 80, 0.22);
+    .btn-terra {
+      background: var(--terra);
+      color: #fbf7f0;
+      border: 1px solid var(--terra-dark);
+      box-shadow: 0 4px 12px rgba(196, 87, 66, 0.24);
       transition: transform 0.12s ease, background-color 0.14s ease;
     }
-    .btn-moss:hover { background: #335d44; transform: translateY(-1px); }
-    .btn-moss:active { transform: translateY(1px); }
+    .btn-terra:hover:not(:disabled) { background: #b14c39; transform: translateY(-1px); }
+    .btn-terra:active:not(:disabled) { transform: translateY(1px); }
+
+    .btn-sage {
+      background: var(--sage);
+      color: #f8f6f0;
+      border: 1px solid var(--sage-dark);
+      box-shadow: 0 4px 12px rgba(111, 138, 117, 0.24);
+      transition: transform 0.12s ease, background-color 0.14s ease;
+    }
+    .btn-sage:hover:not(:disabled) { background: #5e7863; transform: translateY(-1px); }
+    .btn-sage:active:not(:disabled) { transform: translateY(1px); }
 
     .btn-soft {
-      background: rgba(255, 252, 245, 0.85);
-      color: #2a231e;
-      border: 1px solid #cbbca3;
+      background: rgba(255, 253, 249, 0.90);
+      color: var(--ink);
+      border: 1px solid #cfc1ac;
       transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
-    .btn-soft:hover { background: #ffffff; border-color: #9e8a6f; }
-    .btn-soft:active { transform: translateY(1px); }
+    .btn-soft:hover:not(:disabled) { background: #ffffff; border-color: #9f8c73; }
+    .btn-soft:active:not(:disabled) { transform: translateY(1px); }
 
-    .char-card {
-      background: rgba(255, 252, 246, 0.78);
-      border: 2px solid #d5c8b1;
+    .seg-btn {
+      background: rgba(255, 253, 249, 0.7);
+      border: 1px solid #d5c7b2;
+      color: #5a4c3e;
+      transition: all 0.12s ease;
+    }
+    .seg-btn.active {
+      background: #2e2924;
+      color: #f7f3eb;
+      border-color: #2e2924;
+    }
+
+    .char-pill {
+      background: rgba(255, 253, 248, 0.80);
+      border: 2px solid #d9cbb5;
       transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
     }
-    .char-card:hover { background: #ffffff; transform: translateY(-1px); }
-    .char-card.active {
-      background: #fffdf8;
-      border-color: #2a231e;
-      box-shadow: 0 6px 14px rgba(42, 35, 30, 0.12);
+    .char-pill:hover { background: #ffffff; transform: translateY(-1px); }
+    .char-pill.active {
+      background: #fffdf9;
+      border-color: var(--ink);
+      box-shadow: 0 5px 12px rgba(46, 41, 36, 0.10);
     }
 
-    .pip {
-      width: 10px;
-      height: 10px;
+    .score-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 9999px;
-      background: rgba(42, 35, 30, 0.14);
-      border: 1.5px solid rgba(42, 35, 30, 0.28);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+      background: rgba(46, 41, 36, 0.12);
+      border: 1.5px solid rgba(46, 41, 36, 0.24);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease;
     }
-    .pip.on-me { background: #c8523b; border-color: #8f3524; transform: scale(1.18); }
-    .pip.on-op { background: #2f4d85; border-color: #1f355c; transform: scale(1.18); }
+
+    .shrink-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(46, 41, 36, 0.16);
+    }
+    .shrink-dot.active { background: #c45742; }
+    .shrink-dot.done { background: #6f8a75; }
 
     .letterbox {
       position: fixed;
-      left: 0; right: 0;
+      left: 0;
+      right: 0;
       height: 0vh;
-      background: #1f1914;
+      background: #231c17;
       z-index: 24;
       pointer-events: none;
       transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .letterbox.top { top: 0; }
     .letterbox.bottom { bottom: 0; }
-    .letterbox.active { height: 8.5vh; }
+    .letterbox.active { height: 7vh; }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 23;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 48%, rgba(46, 28, 18, 0.42) 100%);
+      transition: opacity 0.25s ease;
+    }
+    .vignette.active { opacity: 1; }
 
     @keyframes bannerPop {
       0% { opacity: 0; transform: translate(-50%, -50%) scale(0.88); }
-      15% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+      14% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
       82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
     }
     .banner-anim { animation: bannerPop 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .log-box::-webkit-scrollbar { width: 5px; }
+    .log-box::-webkit-scrollbar-thumb { background: #cbbba2; border-radius: 999px; }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Sinematik Killcam Şeritleri -->
+  <!-- Killcam Sinematik Şeritleri & Vinyet -->
   <div id="lbTop" class="letterbox top"></div>
   <div id="lbBot" class="letterbox bottom"></div>
+  <div id="killVignette" class="vignette"></div>
 
-  <!-- Sağ Üst Ses Kontrolü -->
-  <button id="muteBtn" title="Sesi Aç / Kapat" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-50 parchment rounded-xl w-10 h-10 flex items-center justify-center text-[#2a231e] hover:bg-white transition">
-    <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-    </svg>
-    <svg id="iconSoundOff" class="w-4 h-4 hidden text-[#c8523b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <line x1="23" y1="9" x2="17" y2="15"></line>
-      <line x1="17" y1="9" x2="23" y2="15"></line>
-    </svg>
-  </button>
+  <!-- Sağ Üst Küçük İkon Butonları (Ses + Menü) -->
+  <div class="fixed top-2.5 right-2.5 sm:right-3 z-50 flex items-center gap-1.5">
+    <button id="muteBtn" title="Sesi Aç / Kapat" class="glass-card rounded-xl w-9 h-9 flex items-center justify-center text-[#2e2924] hover:bg-white transition">
+      <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="iconSoundOff" class="w-4 h-4 hidden text-[#c45742]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+    <button id="menuIconBtn" title="Ana Menü" class="hidden glass-card rounded-xl w-9 h-9 flex items-center justify-center text-[#2e2924] hover:bg-white transition">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+    </button>
+  </div>
 
-  <!-- Üst Oyun İçi HUD -->
-  <div id="gameHud" class="fixed top-3 left-3 right-14 sm:top-4 sm:left-4 sm:right-16 z-20 hidden pointer-events-none">
-    <div class="max-w-3xl mx-auto flex items-start justify-between gap-2">
-      <!-- Sol: Ben -->
-      <div class="parchment rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
-        <div class="text-left leading-tight">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#c8523b]"></span>
-            <span id="hudMeName" class="text-[11px] font-extrabold tracking-wide uppercase text-[#2a231e]">SEN</span>
-          </div>
-          <div class="flex items-center gap-1 mt-1.5">
-            <span id="mePip0" class="pip"></span>
-            <span id="mePip1" class="pip"></span>
-            <span id="mePip2" class="pip"></span>
-          </div>
-        </div>
-        <div id="hudMeScore" class="font-mono-timer text-2xl font-extrabold text-[#2a231e] pl-1">0</div>
-      </div>
+  <!-- KOMPAKT ÜST OYUN HUD (2–4 Oyuncu Dinamik Dizilim) -->
+  <div id="gameHud" class="fixed top-[10px] left-2 right-24 sm:left-3 sm:right-24 z-20 hidden pointer-events-none">
+    <div class="max-w-[920px] mx-auto flex items-start justify-between gap-2">
+      <!-- Sol Skor Kartları (P1, ve 3-4 kişide P2) -->
+      <div id="hudLeftGroup" class="flex flex-col sm:flex-row items-start sm:items-center gap-1.5 flex-wrap"></div>
 
-      <!-- Orta: Süre & Alan Göstergesi -->
-      <div class="flex flex-col items-center">
-        <div class="parchment rounded-2xl px-4 sm:px-6 py-1.5 text-center min-w-[138px] sm:min-w-[168px]">
-          <div id="hudPhaseBadge" class="text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#3c6e50]">
+      <!-- Orta: Süre & Alan Boyutu -->
+      <div class="flex flex-col items-center shrink-0">
+        <div class="glass-card rounded-2xl px-4 py-1 text-center min-w-[144px] sm:min-w-[192px]">
+          <div id="hudPhaseText" class="text-[9.5px] font-extrabold tracking-[0.12em] uppercase text-[#526b57]">
             GİZLİSİN — KONUMLAN
           </div>
-          <div id="hudTimer" class="font-mono-timer text-2xl sm:text-3xl font-extrabold leading-none mt-0.5 text-[#2a231e]">
+          <div id="hudTimer" class="font-mono-num text-xl sm:text-2xl font-extrabold leading-tight text-[#2e2924]">
             10.0
           </div>
-          <div class="w-full h-1.5 bg-[#2a231e]/10 rounded-full overflow-hidden mt-1.5">
-            <div id="hudTimerBar" class="h-full bg-[#3c6e50] rounded-full transition-[background-color] duration-150" style="width:100%"></div>
+          <div class="w-full h-1 bg-[#2e2924]/10 rounded-full overflow-hidden mt-0.5">
+            <div id="hudTimerBar" class="h-full bg-[#6f8a75] rounded-full transition-[background-color] duration-150" style="width:100%"></div>
           </div>
         </div>
-        <div class="mt-1.5 parchment rounded-full px-3 py-0.5 flex items-center gap-1.5 text-[10px] font-bold text-[#5e4e3f]">
-          <span id="hudArenaLabel" class="font-mono-timer text-[#2a231e]">22m</span>
-          <span class="opacity-40">·</span>
-          <span id="shrinkDots" class="flex items-center gap-1"></span>
-        </div>
-      </div>
-
-      <!-- Sağ: Rakip -->
-      <div class="parchment rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
-        <div id="hudOpScore" class="font-mono-timer text-2xl font-extrabold text-[#2a231e] pr-1">0</div>
-        <div class="text-right leading-tight">
-          <div class="flex items-center justify-end gap-1.5">
-            <span id="hudOpName" class="text-[11px] font-extrabold tracking-wide uppercase text-[#2a231e]">RAKİP</span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#2f4d85]"></span>
+        <div class="mt-1 flex items-center gap-1.5">
+          <div class="glass-card rounded-full px-2.5 py-0.5 flex items-center gap-1.5 text-[9.5px] font-bold text-[#6e6052]">
+            <span id="hudArenaLabel" class="font-mono-num text-[#2e2924]">22m</span>
+            <div id="shrinkDots" class="flex items-center gap-1">
+              <span class="shrink-dot active"></span>
+              <span class="shrink-dot"></span>
+              <span class="shrink-dot"></span>
+              <span class="shrink-dot"></span>
+              <span class="shrink-dot"></span>
+              <span class="shrink-dot"></span>
+            </div>
           </div>
-          <div class="flex items-center justify-end gap-1 mt-1.5">
-            <span id="opPip0" class="pip"></span>
-            <span id="opPip1" class="pip"></span>
-            <span id="opPip2" class="pip"></span>
+          <div id="hudLockedCount" class="hidden glass-card rounded-full px-2.5 py-0.5 text-[9.5px] font-extrabold text-[#2e2924] font-mono-num">
+            0/2 Kilitli
           </div>
         </div>
       </div>
+
+      <!-- Sağ Skor Kartları (2 kişide P2, 3 kişide P3, 4 kişide P3+P4) -->
+      <div id="hudRightGroup" class="flex flex-col sm:flex-row items-end sm:items-center justify-end gap-1.5 flex-wrap"></div>
     </div>
   </div>
 
-  <!-- Alt Kontrol İpucu -->
-  <div id="stealthHint" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 hidden pointer-events-none max-w-[96vw]">
-    <div class="parchment rounded-full px-4 py-2 flex items-center gap-2.5 text-[11px] font-semibold text-[#3f342a] whitespace-nowrap">
-      <span><kbd class="px-1.5 py-0.5 rounded bg-[#2a231e] text-[#f6f0e3] font-bold text-[10px]">WASD</kbd> Hareket</span>
+  <!-- İNCE ALT KONTROL İPUCU (bottom: 6px, alt duvarı kapatmaz) -->
+  <div id="stealthHint" class="fixed bottom-[6px] left-1/2 -translate-x-1/2 z-20 hidden pointer-events-none">
+    <div class="glass-card rounded-full px-3 h-[26px] flex items-center gap-2 text-[10px] font-semibold text-[#3f342a] whitespace-nowrap">
+      <span>WASD: Hareket</span>
       <span class="opacity-35">·</span>
-      <span><kbd class="px-1.5 py-0.5 rounded bg-[#2a231e] text-[#f6f0e3] font-bold text-[10px]">Mouse</kbd> Nişan</span>
+      <span>Fare: Nişan</span>
       <span class="opacity-35">·</span>
-      <span><kbd class="px-1.5 py-0.5 rounded bg-[#2a231e] text-[#f6f0e3] font-bold text-[10px]">Sol Tık</kbd> Kilitle</span>
-      <span class="opacity-35">·</span>
-      <span id="lockChip" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#3c6e50]/15 text-[#2c543c] border border-[#3c6e50]/35">
-        SERBEST
-      </span>
+      <span id="lockChip" class="font-extrabold text-[#526b57]">Sol Tık: Kilitle / Aç</span>
     </div>
   </div>
 
-  <!-- Orta Tur / Sonuç Banner'ı -->
-  <div id="centerBanner" class="fixed top-1/2 left-1/2 z-30 hidden pointer-events-none text-center px-6 py-3 parchment rounded-2xl">
-    <div id="bannerTitle" class="text-xl sm:text-3xl font-extrabold tracking-tight text-[#2a231e] whitespace-nowrap"></div>
-    <div id="bannerSub" class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#6c5d4e] mt-1"></div>
+  <!-- ORTA DUYURU BANNER'I -->
+  <div id="centerBanner" class="fixed top-1/2 left-1/2 z-30 hidden pointer-events-none text-center px-6 py-3 glass-card rounded-2xl max-w-[92vw]">
+    <div id="bannerTitle" class="text-lg sm:text-3xl font-extrabold tracking-tight text-[#2e2924]"></div>
+    <div id="bannerSub" class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6e6052] mt-0.5"></div>
   </div>
 
-  <!-- LOBİ / ANA MENÜ -->
+  <!-- ANA MENÜ -->
   <div id="lobbyOverlay" class="fixed inset-0 z-40 flex items-end sm:items-center justify-center sm:justify-start p-3 sm:p-6 pointer-events-none">
-    <div class="parchment rounded-3xl w-full max-w-[380px] p-5 pointer-events-auto max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
+    <div class="glass-card rounded-3xl w-full max-w-[400px] p-5 pointer-events-auto max-h-[94vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#d4942e]/20 border border-[#d4942e]/40 text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#7d5210]">
-            3D Mini Düello
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#c48823]/18 border border-[#c48823]/35 text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#7d5210]">
+            2–4 Oyunculu 3D Düello
           </span>
-          <h1 class="text-2xl font-extrabold tracking-tight text-[#2a231e] mt-1 leading-none">Gölge Düello 3D</h1>
+          <h1 class="text-2xl font-extrabold tracking-tight text-[#2e2924] mt-1 leading-none">Gölge Düello</h1>
         </div>
-        <span class="text-[11px] font-bold text-[#6c5d4e] text-right leading-tight">
-          3 puanlık<br />taktik düello
+        <span class="text-[11px] font-bold text-[#6e6052] text-right leading-tight">
+          3 puana<br />ulaşan kazanır
         </span>
       </div>
 
-      <!-- Karakter Seçici -->
-      <div class="mt-4">
+      <!-- Kısa İsim -->
+      <div class="mt-3.5">
+        <label for="nicknameInput" class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1">
+          Oyuncu Adı (İsteğe Bağlı)
+        </label>
+        <input id="nicknameInput" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Oyuncu"
+          class="w-full bg-white/85 border border-[#d0c2aa] focus:border-[#2e2924] rounded-xl px-3 py-2 text-xs font-bold text-[#2e2924] placeholder-[#9c8c78] outline-none" />
+      </div>
+
+      <!-- 4 El İşçiliği Karakter Seçici -->
+      <div class="mt-3">
         <div class="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#7a6957] mb-1.5">Karakterini Seç</div>
-        <div class="grid grid-cols-3 gap-2">
-          <button data-char="takla" class="char-card active rounded-2xl p-2 text-center">
+        <div class="grid grid-cols-4 gap-1.5">
+          <button data-char="takla" class="char-pill active rounded-2xl p-1.5 text-center">
             <div class="flex justify-center gap-1 mb-1">
-              <span class="w-3 h-3 rounded-full bg-[#c8523b]"></span>
-              <span class="w-3 h-3 rounded-full bg-[#e0a43b]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#e49675]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#c45742]"></span>
             </div>
-            <div class="text-xs font-extrabold text-[#2a231e]">Takla</div>
-            <div class="text-[9px] font-medium text-[#6c5d4e] leading-tight mt-0.5">Çevik tilki</div>
+            <div class="text-[11px] font-extrabold text-[#2e2924]">Takla</div>
           </button>
-          <button data-char="palamut" class="char-card rounded-2xl p-2 text-center">
+          <button data-char="palamut" class="char-pill rounded-2xl p-1.5 text-center">
             <div class="flex justify-center gap-1 mb-1">
-              <span class="w-3 h-3 rounded-full bg-[#3c6e50]"></span>
-              <span class="w-3 h-3 rounded-full bg-[#6b4029]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#6f8a75]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#a87439]"></span>
             </div>
-            <div class="text-xs font-extrabold text-[#2a231e]">Palamut</div>
-            <div class="text-[9px] font-medium text-[#6c5d4e] leading-tight mt-0.5">Orman bekçisi</div>
+            <div class="text-[11px] font-extrabold text-[#2e2924]">Palamut</div>
           </button>
-          <button data-char="burgu" class="char-card rounded-2xl p-2 text-center">
+          <button data-char="burgu" class="char-pill rounded-2xl p-1.5 text-center">
             <div class="flex justify-center gap-1 mb-1">
-              <span class="w-3 h-3 rounded-full bg-[#2f4d85]"></span>
-              <span class="w-3 h-3 rounded-full bg-[#e09b2c]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#3c6e94]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#c48823]"></span>
             </div>
-            <div class="text-xs font-extrabold text-[#2a231e]">Burgu</div>
-            <div class="text-[9px] font-medium text-[#6c5d4e] leading-tight mt-0.5">Spiral düzenbaz</div>
+            <div class="text-[11px] font-extrabold text-[#2e2924]">Burgu</div>
+          </button>
+          <button data-char="kozalak" class="char-pill rounded-2xl p-1.5 text-center">
+            <div class="flex justify-center gap-1 mb-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#8a5d42]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#7a5182]"></span>
+            </div>
+            <div class="text-[11px] font-extrabold text-[#2e2924]">Kozalak</div>
           </button>
         </div>
       </div>
 
-      <!-- Opsiyonel İsim -->
-      <div class="mt-3">
-        <input id="playerNameInput" type="text" maxlength="12" placeholder="Oyuncu adın (isteğe bağlı)"
-          class="w-full bg-white/80 border border-[#cfc2aa] focus:border-[#2a231e] rounded-xl px-3 py-2 text-xs font-semibold text-[#2a231e] placeholder-[#8c7b69] outline-none" />
+      <!-- Bot Test Modu + Kişi Sayısı Seçici -->
+      <div class="mt-3.5 pt-3 border-t border-[#e0d4c0]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957]">Bot Maç Boyutu</span>
+          <div class="flex gap-1">
+            <button data-botcount="2" class="seg-btn active rounded-lg px-2 py-0.5 text-[10px] font-extrabold">2 Kişi</button>
+            <button data-botcount="3" class="seg-btn rounded-lg px-2 py-0.5 text-[10px] font-extrabold">3 Kişi</button>
+            <button data-botcount="4" class="seg-btn rounded-lg px-2 py-0.5 text-[10px] font-extrabold">4 Kişi</button>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button id="btnPlayBot" class="btn-sage w-full rounded-xl py-2.5 px-4 text-sm font-extrabold">
+            Botla Oyna (Test · 2 Kişi)
+          </button>
+          <button id="btnCreateRoom" class="btn-terra w-full rounded-xl py-2.5 px-4 text-sm font-extrabold">
+            Online Oda Oluştur (2–4 Oyuncu)
+          </button>
+        </div>
       </div>
 
-      <!-- Ana Aksiyonlar -->
-      <div class="mt-3.5 flex flex-col gap-2">
-        <button id="btnPlayBot" class="btn-moss w-full rounded-xl py-2.5 px-4 text-sm font-extrabold">
-          Botla Oyna (Test)
-        </button>
-        <button id="btnCreateRoom" class="btn-primary w-full rounded-xl py-2.5 px-4 text-sm font-extrabold">
-          Online Oda Oluştur
-        </button>
+      <!-- Oda Koduyla Katıl -->
+      <div class="mt-3 pt-3 border-t border-[#ddd1bd]">
+        <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1.5">Oda Koduyla Katıl</div>
+        <div class="flex gap-2">
+          <input id="joinCodeInput" type="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="----"
+            class="flex-1 bg-white/85 border border-[#d0c2aa] focus:border-[#2e2924] rounded-xl px-3 py-2 text-xs font-mono-num font-bold uppercase tracking-[0.2em] text-[#2e2924] placeholder-[#9c8c78] outline-none" />
+          <button id="btnJoinRoom" class="btn-soft rounded-xl px-4 py-2 text-xs font-extrabold">
+            Katıl
+          </button>
+        </div>
       </div>
 
-      <!-- Kod ile Katıl -->
-      <div class="mt-3 pt-3 border-t border-[#d8cbb5] flex gap-2">
-        <input id="joinCodeInput" type="text" maxlength="6" placeholder="ODA KODU"
-          class="flex-1 bg-white/80 border border-[#cfc2aa] focus:border-[#2a231e] rounded-xl px-3 py-2 text-xs font-mono-timer font-bold uppercase tracking-widest text-[#2a231e] placeholder-[#8c7b69] outline-none" />
-        <button id="btnJoinRoom" class="btn-soft rounded-xl px-4 py-2 text-xs font-extrabold">
-          Katıl
-        </button>
-      </div>
-
-      <div id="fileWarn" class="hidden mt-3 text-[10px] leading-snug bg-[#d4942e]/15 border border-[#d4942e]/35 text-[#6e4a11] rounded-xl px-3 py-2">
-        Paylaşılabilir link için bu dosyayı <strong>GitHub Pages</strong> veya <strong>Netlify Drop</strong>'a yükleyin.
+      <!-- Alt Bağlantı Durumu -->
+      <div class="mt-3 pt-2.5 border-t border-[#e4dac8] flex items-center justify-between text-[10px] font-semibold text-[#6e6052]">
+        <span id="peerLibStatus">Bağlantı modülü yükleniyor...</span>
+        <button id="btnToggleLogLobby" class="underline hover:text-[#2e2924]">Detay / Günlük</button>
       </div>
     </div>
   </div>
 
-  <!-- ONLINE ODA BEKLEME PANELİ -->
-  <div id="roomOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#2a231e]/25">
-    <div class="parchment rounded-3xl w-full max-w-sm p-6 text-center">
-      <div id="roomStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3c6e50]/15 text-[#2c543c] text-[10px] font-extrabold uppercase tracking-[0.14em]">
-        <span class="w-2 h-2 rounded-full bg-[#3c6e50] animate-pulse"></span>
-        <span>ODA HAZIRLANIYOR</span>
+  <!-- ONLİNE LOBİ / ODA PANELİ (4 Slotlu Yıldız Topolojisi) -->
+  <div id="roomOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#2e2924]/28">
+    <div class="glass-card rounded-3xl w-full max-w-md p-5 text-center max-h-[94vh] overflow-y-auto">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6f8a75]/18 text-[#415c46] text-[10px] font-extrabold uppercase tracking-[0.14em]">
+        <span id="roomStatusDot" class="w-2 h-2 rounded-full bg-[#6f8a75] animate-pulse"></span>
+        <span id="roomStatusText">HAZIRLANIYOR</span>
       </div>
-      <h2 id="roomTitle" class="text-xl font-extrabold text-[#2a231e] mt-2">Arkadaşını Davet Et</h2>
-      <p id="roomSubtitle" class="text-xs text-[#6c5d4e] mt-1">Davet linkini arkadaşına gönder, tıklayıp hemen katılsın.</p>
 
-      <div id="hostRoomBox" class="mt-4 space-y-2.5">
-        <div class="bg-white/75 border border-[#d5c8b1] rounded-2xl py-3">
-          <div class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#7a6957]">ODA KODU</div>
-          <div id="roomCodeText" class="font-mono-timer text-3xl font-extrabold tracking-[0.22em] text-[#c8523b] mt-0.5">----</div>
+      <h2 id="roomTitle" class="text-xl font-extrabold text-[#2e2924] mt-2">Oda: ----</h2>
+      <p id="roomSubtitle" class="text-xs text-[#6e6052] mt-0.5">Sinyal sunucusuna bağlanılıyor...</p>
+
+      <!-- Host Kod & Davet Linki -->
+      <div id="hostInviteBox" class="hidden mt-3 space-y-2">
+        <div class="bg-white/85 border border-[#d8cbb4] rounded-2xl py-2.5 px-3 flex items-center justify-between gap-3">
+          <div class="text-left">
+            <div class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#7a6957]">ODA KODU</div>
+            <div id="roomCodeBox" class="font-mono-num text-2xl font-extrabold tracking-[0.22em] text-[#c45742]">----</div>
+          </div>
+          <button id="btnCopyCode" class="btn-soft rounded-xl px-3 py-1.5 text-[11px] font-extrabold">Kodu Kopyala</button>
         </div>
         <div class="flex gap-1.5">
-          <input id="inviteLinkInput" readonly type="text" class="flex-1 bg-white/75 border border-[#d5c8b1] rounded-xl px-2.5 py-2 text-[11px] font-medium text-[#4a3e33] outline-none truncate" />
+          <input id="inviteLinkInput" readonly type="text" class="flex-1 bg-white/85 border border-[#d8cbb4] rounded-xl px-2.5 py-2 text-[11px] font-medium text-[#4a3e33] outline-none truncate" />
           <button id="btnCopyLink" class="btn-soft rounded-xl px-3 py-2 text-xs font-extrabold whitespace-nowrap">Kopyala</button>
         </div>
-        <div id="opponentInfoBox" class="text-xs font-semibold text-[#5c4e41] bg-[#efe7d8] rounded-xl py-2 px-3">
-          Rakip bekleniyor...
+      </div>
+
+      <!-- Guest Bağlanma Göstergesi -->
+      <div id="guestConnectingBox" class="hidden my-3 flex flex-col items-center gap-2">
+        <div id="guestSpinner" class="w-8 h-8 border-4 border-[#c45742]/22 border-t-[#c45742] rounded-full animate-spin"></div>
+        <div id="guestStageText" class="text-xs font-semibold text-[#4e4135]">Odaya bağlanılıyor...</div>
+      </div>
+
+      <!-- 4 Slotlu Oyuncu Listesi -->
+      <div id="lobbyPlayersBox" class="hidden mt-3 text-left">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957]">Oyuncular</span>
+          <span id="lobbyCountBadge" class="text-[10px] font-mono-num font-extrabold text-[#2e2924]">1/4</span>
         </div>
-        <button id="btnStartOnlineMatch" disabled class="btn-moss w-full rounded-xl py-2.5 text-sm font-extrabold opacity-45 cursor-not-allowed">
-          Maçı Başlat
+        <div id="lobbySlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+
+        <!-- Lobi İçi Karakter Değiştirme -->
+        <div class="mt-3 pt-2.5 border-t border-[#e0d4c0]">
+          <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1.5 text-center">Karakter Değiştir</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-lchar="takla" class="lchar-pill seg-btn active rounded-xl py-1.5 text-[11px] font-bold">Takla</button>
+            <button data-lchar="palamut" class="lchar-pill seg-btn rounded-xl py-1.5 text-[11px] font-bold">Palamut</button>
+            <button data-lchar="burgu" class="lchar-pill seg-btn rounded-xl py-1.5 text-[11px] font-bold">Burgu</button>
+            <button data-lchar="kozalak" class="lchar-pill seg-btn rounded-xl py-1.5 text-[11px] font-bold">Kozalak</button>
+          </div>
+        </div>
+
+        <button id="btnStartOnlineMatch" disabled class="hidden btn-sage w-full mt-3 rounded-xl py-2.5 text-sm font-extrabold opacity-45 cursor-not-allowed">
+          Maçı Başlat (1/4)
         </button>
       </div>
 
-      <div id="guestWaitBox" class="hidden my-5 flex flex-col items-center gap-2.5">
-        <div class="w-8 h-8 border-4 border-[#c8523b]/25 border-t-[#c8523b] rounded-full animate-spin"></div>
-        <div id="guestWaitText" class="text-xs font-semibold text-[#4e4135]">Odaya bağlanılıyor...</div>
+      <!-- Hata Kutusu -->
+      <div id="roomErrorBox" class="hidden mt-3 text-left text-xs font-semibold text-[#8c2e1c] bg-[#c45742]/12 border border-[#c45742]/35 rounded-xl px-3 py-2.5 space-y-1">
+        <div id="roomErrorMsg"></div>
+        <div id="roomErrorRaw" class="font-mono-num text-[10px] opacity-80"></div>
       </div>
 
-      <div id="roomErrorText" class="hidden mt-3 text-xs font-semibold text-[#9f3d2a] bg-[#c8523b]/12 border border-[#c8523b]/30 rounded-xl px-3 py-2"></div>
+      <div class="mt-3 flex gap-2">
+        <button id="btnRetryRoom" class="hidden btn-terra flex-1 rounded-xl py-2 text-xs font-extrabold">Tekrar Dene</button>
+        <button id="btnCancelRoom" class="btn-soft flex-1 rounded-xl py-2 text-xs font-bold">Ana Menüye Dön</button>
+      </div>
 
-      <button id="btnCancelRoom" class="btn-soft w-full mt-3 rounded-xl py-2 text-xs font-bold">Ana Menüye Dön</button>
+      <div class="mt-3 pt-2.5 border-t border-[#e0d4c0] text-[10px] font-mono-num text-[#6e6052] flex items-center justify-between gap-2">
+        <span id="roomDiagLine" class="truncate">Sunucu: - | ICE: -</span>
+        <button id="btnToggleLogRoom" class="font-sans font-bold underline hover:text-[#2e2924] shrink-0">Detay / Günlük</button>
+      </div>
     </div>
   </div>
 
-  <!-- MAÇ SONU PANELİ -->
-  <div id="gameOverOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#2a231e]/25">
-    <div class="parchment rounded-3xl w-full max-w-xs p-6 text-center">
+  <!-- GÜNLÜK ÇEKMECESİ -->
+  <div id="logDrawer" class="fixed bottom-3 right-3 z-50 hidden w-[320px] max-w-[calc(100vw-1.5rem)] glass-card rounded-2xl p-3">
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#2e2924]">Bağlantı Günlüğü</span>
+      <button id="btnCloseLog" class="text-[10px] font-bold text-[#6e6052] hover:text-[#2e2924]">Kapat</button>
+    </div>
+    <div id="logContent" class="log-box h-36 overflow-y-auto bg-[#2e2924]/92 text-[#f0e9db] rounded-xl p-2 font-mono-num text-[10px] leading-relaxed select-text"></div>
+  </div>
+
+  <!-- MAÇ SONU PODYUM / SIRALAMA MODALI -->
+  <div id="gameOverOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#2e2924]/28">
+    <div class="glass-card rounded-3xl w-full max-w-sm p-6 text-center">
       <div class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#7a6957]">MAÇ BİTTİ</div>
-      <h2 id="winnerTitle" class="text-3xl font-extrabold text-[#c8523b] mt-1">KAZANDIN!</h2>
-      <div class="mt-4 bg-white/75 border border-[#d5c8b1] rounded-2xl py-3 flex items-center justify-center gap-6">
-        <div>
-          <div class="text-[10px] font-bold uppercase text-[#6c5d4e]">SEN</div>
-          <div id="finalMeScore" class="font-mono-timer text-3xl font-extrabold text-[#2a231e]">3</div>
-        </div>
-        <div class="text-[#bfa98e] font-extrabold">—</div>
-        <div>
-          <div class="text-[10px] font-bold uppercase text-[#6c5d4e]">RAKİP</div>
-          <div id="finalOpScore" class="font-mono-timer text-3xl font-extrabold text-[#2a231e]">1</div>
-        </div>
-      </div>
-      <div id="rematchMsg" class="text-[11px] font-semibold text-[#6c5d4e] mt-2 min-h-[16px]"></div>
+      <h2 id="winnerTitle" class="text-2xl sm:text-3xl font-extrabold text-[#c45742] mt-1">KAZANDIN!</h2>
+      <div id="winnerSub" class="text-xs font-semibold text-[#6e6052] mt-0.5"></div>
+      <div id="podiumList" class="mt-4 space-y-1.5 text-left"></div>
+      <div id="rematchMsg" class="text-[11px] font-semibold text-[#6e6052] mt-2 min-h-[16px]"></div>
       <div class="mt-3 flex flex-col gap-2">
-        <button id="btnRematch" class="btn-primary w-full rounded-xl py-2.5 text-sm font-extrabold">Tekrar Oyna</button>
+        <button id="btnRematch" class="btn-terra w-full rounded-xl py-2.5 text-sm font-extrabold">Tekrar Oyna</button>
         <button id="btnBackToMenu" class="btn-soft w-full rounded-xl py-2.5 text-xs font-extrabold">Ana Menü</button>
       </div>
     </div>
   </div>
 
-  <!-- BAĞLANTI UYARI -->
-  <div id="noticeOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#2a231e]/35">
-    <div class="parchment rounded-3xl w-full max-w-xs p-5 text-center">
-      <h3 class="text-lg font-extrabold text-[#c8523b]">Bağlantı Koptu</h3>
-      <p id="noticeText" class="text-xs text-[#4e4135] mt-1.5">Rakip odadan ayrıldı.</p>
-      <button id="btnNoticeOk" class="btn-primary w-full mt-4 rounded-xl py-2 text-xs font-extrabold">Lobiye Dön</button>
+  <!-- BAĞLANTI / BİLDİRİM MODALI -->
+  <div id="noticeOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#2e2924]/35">
+    <div class="glass-card rounded-3xl w-full max-w-xs p-5 text-center">
+      <h3 id="noticeTitle" class="text-lg font-extrabold text-[#c45742]">Bilgi</h3>
+      <p id="noticeText" class="text-xs text-[#4e4135] mt-1.5"></p>
+      <button id="btnNoticeOk" class="btn-terra w-full mt-4 rounded-xl py-2 text-xs font-extrabold">Tamam</button>
     </div>
   </div>
 
@@ -381,38 +462,143 @@
     'use strict';
 
     /* =========================================================================
-       1. SABİTLER & OYUN KURALLARI
+       1. SABİTLER, RENKLER & GÜNLÜK
        ========================================================================= */
-    const SHRINK_STEPS = [22, 18, 14.5, 11.5, 9, 6.8];
+    const PEER_PREFIX = 'golge-duello-ilayda-v4-';
+    const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const MAX_PLAYERS = 4;
+    const MIN_PLAYERS = 2;
+    const ARENA_STAGES = [22, 18.2, 14.8, 11.8, 9.2, 6.8];
+    const WALL_HEIGHT = 0.78;
+    const WALL_THICKNESS = 0.85;
     const STEALTH_TIME = 10.0;
     const REVEAL_TIME = 2.5;
     const WIN_SCORE = 3;
     const MOVE_SPEED = 7.4;
-    const BULLET_SPEED = 40.0;
+    const BULLET_SPEED = 36.0;
     const PLAYER_RADIUS = 0.68;
-    const HIT_RADIUS = 0.78;
-    const MUZZLE_Y = 0.85;
+    const HIT_RADIUS = 0.80;
+    const MUZZLE_Y = 0.82;
 
-    const CHAR_PALETTES = {
-      takla: {
-        name: 'Takla',
-        primary: { body: 0xc8523b, accent: 0xe0a43b, trim: 0xe8d4b4, boot: 0x2b221e, wood: 0x5e3e29, brass: 0xb98c44 },
-        mirror:  { body: 0x2e6e7a, accent: 0xe0a442, trim: 0xdfd3be, boot: 0x22292e, wood: 0x5e3e29, brass: 0xb98c44 }
-      },
-      palamut: {
-        name: 'Palamut',
-        primary: { tunic: 0x3c6e50, cap: 0x6b4029, trim: 0xd68942, leaf: 0x6aa146, face: 0xe3c39d, boot: 0x292320, brass: 0xb98c44 },
-        mirror:  { tunic: 0x6c3d5e, cap: 0x402f3c, trim: 0xd99b4f, leaf: 0x6aa146, face: 0xe3c39d, boot: 0x292320, brass: 0xb98c44 }
-      },
-      burgu: {
-        name: 'Burgu',
-        primary: { body: 0x2f4d85, shell: 0xe09b2c, beret: 0x6e395c, face: 0xe4d1b7, bronze: 0xa47843, boot: 0x23262e },
-        mirror:  { body: 0x943648, shell: 0xe4b247, beret: 0x3c3140, face: 0xe4d1b7, bronze: 0xa47843, boot: 0x23262e }
+    const SLOT_COLORS = [
+      { name: 'Mercan', hex: 0xc45742, css: '#c45742', dark: '#943c2b' },
+      { name: 'Çini Mavisi', hex: 0x3c6e94, css: '#3c6e94', dark: '#274d69' },
+      { name: 'Hardal', hex: 0xc48823, css: '#c48823', dark: '#8d5f12' },
+      { name: 'Mürdüm', hex: 0x7a5182, css: '#7a5182', dark: '#54355b' }
+    ];
+
+    const CHAR_LABELS = {
+      takla: 'Takla',
+      palamut: 'Palamut',
+      burgu: 'Burgu',
+      kozalak: 'Kozalak'
+    };
+    const CHAR_IDS = ['takla', 'palamut', 'burgu', 'kozalak'];
+
+    const ICE_CONFIG = {
+      debug: 0,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
       }
     };
 
+    const logContentEl = document.getElementById('logContent');
+    function addLog(msg) {
+      const ts = new Date().toTimeString().slice(0, 8);
+      const line = document.createElement('div');
+      line.textContent = `[${ts}] ${msg}`;
+      logContentEl.appendChild(line);
+      logContentEl.scrollTop = logContentEl.scrollHeight;
+    }
+
+    function sanitizeCode(raw) {
+      return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    }
+
+    function sanitizeName(raw, fallback) {
+      const clean = String(raw || '').trim().replace(/[<>]/g, '').slice(0, 12);
+      return clean || fallback;
+    }
+
+    function generateRoomCode() {
+      let s = '';
+      for (let i = 0; i < 4; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+      return s;
+    }
+
+    function buildInviteUrl(code) {
+      return `${window.location.origin}${window.location.pathname}?room=${code}`;
+    }
+
+    function randomShortId() {
+      return Math.random().toString(36).slice(2, 7);
+    }
+
     /* =========================================================================
-       2. WEB AUDIO PROSEDÜREL SES EFEKTLERİ
+       2. PEERJS 1.5.4 YÜKLEYİCİ (3 CDN YEDEKLİ)
+       ========================================================================= */
+    const PEER_CDNS = [
+      'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+    ];
+    let peerLibReady = false;
+    let peerLibPromise = null;
+
+    function loadScript(url, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        let done = false;
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true; s.remove(); reject(new Error('timeout'));
+        }, timeoutMs);
+        s.src = url; s.async = true;
+        s.onload = () => {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          if (typeof window.Peer !== 'undefined') resolve();
+          else reject(new Error('Peer undefined'));
+        };
+        s.onerror = () => {
+          if (done) return;
+          done = true; clearTimeout(timer); reject(new Error('load error'));
+        };
+        document.head.appendChild(s);
+      });
+    }
+
+    function ensurePeerJS() {
+      if (peerLibReady && typeof window.Peer !== 'undefined') return Promise.resolve();
+      if (peerLibPromise) return peerLibPromise;
+      const el = document.getElementById('peerLibStatus');
+      peerLibPromise = (async () => {
+        for (let i = 0; i < PEER_CDNS.length; i++) {
+          try {
+            addLog(`PeerJS deneniyor (${i + 1}/3)...`);
+            await loadScript(PEER_CDNS[i], 5000);
+            peerLibReady = true;
+            el.textContent = 'Sunucu modülü: Hazır';
+            addLog(`PeerJS yüklendi (CDN #${i + 1}).`);
+            return;
+          } catch (e) {
+            addLog(`CDN #${i + 1} başarısız: ${e.message}`);
+          }
+        }
+        peerLibPromise = null;
+        el.textContent = 'Bağlantı modülü yüklenemedi';
+        throw new Error('All PeerJS CDNs failed');
+      })();
+      return peerLibPromise;
+    }
+
+    /* =========================================================================
+       3. WEB AUDIO SES EFEKTLERİ
        ========================================================================= */
     class AudioFX {
       constructor() { this.ctx = null; this.muted = false; }
@@ -423,7 +609,7 @@
         } catch (e) {}
       }
       toggle() { this.muted = !this.muted; return this.muted; }
-      _tone(freq, endFreq, dur, type = 'sine', gainVal = 0.14, delay = 0) {
+      _tone(freq, endFreq, dur, type = 'sine', vol = 0.14, delay = 0) {
         if (this.muted || !this.ctx) return;
         const t = this.ctx.currentTime + delay;
         const o = this.ctx.createOscillator();
@@ -432,31 +618,26 @@
         o.frequency.setValueAtTime(freq, t);
         if (endFreq !== freq) o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(gainVal, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
         o.connect(g).connect(this.ctx.destination);
-        o.start(t);
-        o.stop(t + dur + 0.02);
+        o.start(t); o.stop(t + dur + 0.02);
       }
       click() { this._tone(580, 380, 0.055, 'triangle', 0.08); }
-      lock(isOn) { this._tone(isOn ? 620 : 460, isOn ? 920 : 320, 0.065, 'square', 0.06); }
+      lock(on) { this._tone(on ? 640 : 460, on ? 960 : 320, 0.065, 'square', 0.06); }
       tick(urgent) { this._tone(urgent ? 880 : 520, urgent ? 440 : 300, 0.07, 'triangle', urgent ? 0.11 : 0.05); }
-      revealPop() { this._tone(240, 560, 0.14, 'triangle', 0.16); this._tone(160, 90, 0.22, 'sine', 0.18); }
-      firePop() { this._tone(220, 48, 0.19, 'sawtooth', 0.18); this._tone(440, 120, 0.09, 'triangle', 0.14); }
-      slowDrop() { this._tone(190, 44, 0.85, 'sine', 0.22); }
-      impactHit() { this._tone(140, 32, 0.35, 'triangle', 0.28); this._tone(660, 330, 0.22, 'sine', 0.14); }
-      wallRumble() { this._tone(96, 54, 0.72, 'sawtooth', 0.09); }
-      winTriad() {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this._tone(f, f, 0.34, 'triangle', 0.12, i * 0.11));
-      }
-      loseTriad() {
-        [392, 349.23, 293.66].forEach((f, i) => this._tone(f, f * 0.96, 0.32, 'triangle', 0.1, i * 0.12));
-      }
+      reveal() { this._tone(240, 560, 0.14, 'triangle', 0.16); this._tone(160, 90, 0.22, 'sine', 0.16); }
+      fire() { this._tone(230, 48, 0.19, 'sawtooth', 0.18); this._tone(450, 120, 0.09, 'triangle', 0.14); }
+      slowWhoosh() { this._tone(190, 44, 0.85, 'sine', 0.2); }
+      hit() { this._tone(140, 32, 0.35, 'triangle', 0.28); this._tone(660, 330, 0.2, 'sine', 0.14); }
+      shrink() { this._tone(92, 52, 0.68, 'sawtooth', 0.09); }
+      win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this._tone(f, f, 0.34, 'triangle', 0.12, i * 0.11)); }
+      lose() { [392, 349.23, 293.66].forEach((f, i) => this._tone(f, f * 0.96, 0.32, 'triangle', 0.1, i * 0.12)); }
     }
     const sfx = new AudioFX();
 
     /* =========================================================================
-       3. THREE.JS SAHNE, IŞIKLANDIRMA & PROSEDÜREL DOKULAR
+       4. THREE.JS SAHNE & TRAVERTEN AVLU DİORAMASI
        ========================================================================= */
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -469,76 +650,64 @@
     renderer.toneMappingExposure = 1.04;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#e4dccb');
-    scene.fog = new THREE.Fog('#dfd6c3', 28, 62);
+    scene.background = new THREE.Color('#efe9df');
+    scene.fog = new THREE.Fog('#efe9df', 46, 98);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
-    camera.position.set(0, 18, 20);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.2, 180);
 
-    const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xbda98d, 0.88);
-    scene.add(hemiLight);
+    scene.add(new THREE.HemisphereLight(0xfffcf5, 0xcab99f, 0.9));
+    const sun = new THREE.DirectionalLight(0xfff3dc, 1.15);
+    sun.position.set(16, 28, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 4; sun.shadow.camera.far = 75;
+    sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+    sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
 
-    const sunLight = new THREE.DirectionalLight(0xfff2d6, 1.18);
-    sunLight.position.set(14, 24, 15);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.near = 4;
-    sunLight.shadow.camera.far = 65;
-    sunLight.shadow.camera.left = -18;
-    sunLight.shadow.camera.right = 18;
-    sunLight.shadow.camera.top = 18;
-    sunLight.shadow.camera.bottom = -18;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
+    const rim = new THREE.DirectionalLight(0xe4edf5, 0.35);
+    rim.position.set(-16, 12, -16);
+    scene.add(rim);
 
-    const rimLight = new THREE.DirectionalLight(0xd9e4f2, 0.38);
-    rimLight.position.set(-14, 10, -14);
-    scene.add(rimLight);
-
-    function makeTex(size, drawFn, repX = 1, repY = 1) {
+    function makeTex(size, drawFn, rx = 1, ry = 1) {
       const c = document.createElement('canvas');
       c.width = size; c.height = size;
       drawFn(c.getContext('2d'), size);
       const t = new THREE.CanvasTexture(c);
       t.encoding = THREE.sRGBEncoding;
-      t.wrapS = THREE.RepeatWrapping;
-      t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(repX, repY);
+      t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(rx, ry);
       t.anisotropy = 4;
       return t;
     }
 
-    // 1. Sıcak traverten taş avlu zemini
-    const floorTex = makeTex(512, (ctx, s) => {
-      ctx.fillStyle = '#d4c8b2';
-      ctx.fillRect(0, 0, s, s);
+    const tileTex = makeTex(512, (ctx, s) => {
+      ctx.fillStyle = '#ddd3c2'; ctx.fillRect(0, 0, s, s);
       const n = 4, cell = s / n;
-      const tints = ['#dfd4bf', '#d7cab3', '#e2d8c5', '#d2c4ac'];
+      const tints = ['#ebe3d5', '#e4dac9', '#ede6d8', '#e1d7c5'];
       for (let y = 0; y < n; y++) {
         for (let x = 0; x < n; x++) {
           ctx.fillStyle = tints[(x * 3 + y * 5) % tints.length];
           ctx.fillRect(x * cell + 3, y * cell + 3, cell - 6, cell - 6);
-          ctx.strokeStyle = 'rgba(110, 92, 70, 0.25)';
-          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(118, 100, 78, 0.20)';
+          ctx.lineWidth = 2.5;
           ctx.strokeRect(x * cell + 1.5, y * cell + 1.5, cell - 3, cell - 3);
         }
       }
-      for (let i = 0; i < 1600; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(90,72,50,0.05)' : 'rgba(255,250,238,0.08)';
-        ctx.fillRect(Math.random() * s, Math.random() * s, 2.5, 2.5);
+      for (let i = 0; i < 1500; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(92,74,52,0.04)' : 'rgba(255,252,245,0.07)';
+        ctx.fillRect(Math.random() * s, Math.random() * s, 2.2, 2.2);
       }
     }, 5, 5);
 
-    // 2. Terracotta & kumtaşı duvar dokusu
     const wallTex = makeTex(256, (ctx, s) => {
-      ctx.fillStyle = '#c59d7a';
-      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#d49e80'; ctx.fillRect(0, 0, s, s);
       for (let row = 0; row < 4; row++) {
         const y = row * (s / 4);
-        ctx.fillStyle = row % 2 === 0 ? '#cc9f7a' : '#be9470';
+        ctx.fillStyle = row % 2 === 0 ? '#d8a485' : '#cc9576';
         ctx.fillRect(0, y + 2, s, s / 4 - 4);
-        ctx.strokeStyle = 'rgba(85, 58, 36, 0.25)';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(92, 58, 38, 0.22)'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
         const off = row % 2 === 0 ? 0 : s / 4;
         for (let x = off; x < s; x += s / 2) {
@@ -547,343 +716,380 @@
       }
     }, 4, 1);
 
-    // 3. Karakter figürin mat benekli doku
-    const figurineTex = makeTex(128, (ctx, s) => {
-      ctx.fillStyle = '#f5f2ec';
-      ctx.fillRect(0, 0, s, s);
+    const clayTex = makeTex(128, (ctx, s) => {
+      ctx.fillStyle = '#faf7f1'; ctx.fillRect(0, 0, s, s);
       for (let i = 0; i < 900; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(30,22,15,0.045)' : 'rgba(255,255,255,0.05)';
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(35,26,18,0.045)' : 'rgba(255,255,255,0.055)';
         ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
       }
     });
 
-    // %100 TAM OPAK MAT MATERYAL (HİÇBİR DURUMDA ŞEFFAF OLMAZ!)
-    function opaqueMat(hex, opts = {}) {
+    // %100 TAM OPAK MAT MATERYAL FABRİKASI
+    function matOpaque(hex, opts = {}) {
       return new THREE.MeshStandardMaterial({
         color: hex,
-        roughness: opts.roughness !== undefined ? opts.roughness : 0.84,
-        metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
-        map: opts.noSpeckle ? (opts.map || null) : (opts.map || figurineTex),
+        roughness: opts.roughness !== undefined ? opts.roughness : 0.86,
+        metalness: 0.0,
+        map: opts.rawMap ? (opts.map || null) : (opts.map || clayTex),
         transparent: false,
         opacity: 1.0,
         depthWrite: true
       });
     }
 
-    /* =========================================================================
-       4. DİORAMA AVLU & DARALABİLEN KARE DUVARLAR
-       ========================================================================= */
-    // Dış düşük kotlu diorama platformu
-    const outerPlinth = new THREE.Mesh(
-      new THREE.BoxGeometry(30, 1.4, 30),
-      opaqueMat(0xc8bba4, { noSpeckle: true, roughness: 0.92 })
+    const infiniteFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(240, 240),
+      matOpaque(0xede7dc, { rawMap: true, roughness: 0.94 })
     );
-    outerPlinth.position.y = -0.82;
-    outerPlinth.receiveShadow = true;
-    scene.add(outerPlinth);
+    infiniteFloor.rotation.x = -Math.PI / 2;
+    infiniteFloor.position.y = -0.35;
+    infiniteFloor.receiveShadow = true;
+    scene.add(infiniteFloor);
 
-    // Aktif daralan traverten avlu tabanı
-    const activeFloorMat = opaqueMat(0xffffff, { map: floorTex, noSpeckle: true, roughness: 0.86 });
-    const activeFloor = new THREE.Mesh(new THREE.BoxGeometry(1, 0.24, 1), activeFloorMat);
+    const apronSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 0.34, 1),
+      matOpaque(0xe5dcca, { rawMap: true, roughness: 0.9 })
+    );
+    apronSlab.position.y = -0.18;
+    apronSlab.receiveShadow = true;
+    scene.add(apronSlab);
+
+    const activeFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 0.22, 1),
+      matOpaque(0xffffff, { map: tileTex, rawMap: true, roughness: 0.86 })
+    );
     activeFloor.position.y = -0.02;
     activeFloor.receiveShadow = true;
     scene.add(activeFloor);
 
-    // Orijinal 22x22 sınırını hatırlatan dış terracotta çerçeve
-    const outerBorderMat = opaqueMat(0xb9684c, { noSpeckle: true, roughness: 0.88 });
-    [
-      [0, -11.2, 22.8, 0.3], [0, 11.2, 22.8, 0.3],
-      [-11.2, 0, 0.3, 22.8], [11.2, 0, 0.3, 22.8]
-    ].forEach(([x, z, w, d]) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.14, d), outerBorderMat);
-      m.position.set(x, 0.02, z);
-      scene.add(m);
-    });
+    const wallMat = matOpaque(0xffffff, { map: wallTex, rawMap: true, roughness: 0.84 });
+    const copeMat = matOpaque(0xc45742, { rawMap: true, roughness: 0.82 });
+    const wallBodies = [], wallCopes = [], cornerPlanters = [];
 
-    // Dış süs saksılar (22x22 sınırının kesinlikle dışında)
-    const sageMat = opaqueMat(0x6e8562, { noSpeckle: true, roughness: 0.9 });
-    const potMat = opaqueMat(0xbc6c4c, { noSpeckle: true, roughness: 0.84 });
-    [[-12.6, -12.6], [12.6, -12.6], [-12.6, 12.6], [12.6, 12.6]].forEach(([px, pz]) => {
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.52, 0.9, 10), potMat);
-      pot.position.set(px, 0.45, pz); pot.castShadow = true; pot.receiveShadow = true;
-      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.76, 1), sageMat);
-      bush.position.set(px, 1.32, pz); bush.castShadow = true;
-      scene.add(pot, bush);
-    });
-
-    // Hareketli 4 taş parapet duvarı ve köşe sütunları
-    const wallMat = opaqueMat(0xffffff, { map: wallTex, noSpeckle: true, roughness: 0.86 });
-    const copingMat = opaqueMat(0xb85a3d, { noSpeckle: true, roughness: 0.82 });
-    const wallGroup = new THREE.Group();
-    scene.add(wallGroup);
-
-    const wallBodies = [], wallCopings = [], cornerPosts = [];
-    const WALL_H = 1.45;
     for (let i = 0; i < 4; i++) {
-      const wb = new THREE.Mesh(new THREE.BoxGeometry(1, WALL_H, 0.58), wallMat);
-      wb.position.y = WALL_H / 2; wb.castShadow = true; wb.receiveShadow = true;
-      wallGroup.add(wb); wallBodies.push(wb);
+      const wb = new THREE.Mesh(new THREE.BoxGeometry(1, WALL_HEIGHT, WALL_THICKNESS), wallMat);
+      wb.position.y = WALL_HEIGHT / 2; wb.castShadow = true; wb.receiveShadow = true;
+      scene.add(wb); wallBodies.push(wb);
 
-      const wc = new THREE.Mesh(new THREE.BoxGeometry(1, 0.22, 0.74), copingMat);
-      wc.position.y = WALL_H + 0.1; wc.castShadow = true;
-      wallGroup.add(wc); wallCopings.push(wc);
+      const wc = new THREE.Mesh(new THREE.BoxGeometry(1, 0.14, WALL_THICKNESS + 0.16), copeMat);
+      wc.position.y = WALL_HEIGHT + 0.07; wc.castShadow = true; wc.receiveShadow = true;
+      scene.add(wc); wallCopes.push(wc);
 
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.92, WALL_H + 0.55, 0.92), copingMat);
-      post.position.y = (WALL_H + 0.55) / 2; post.castShadow = true; post.receiveShadow = true;
-      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), opaqueMat(0xe0c8a4, { noSpeckle: true }));
-      finial.position.y = (WALL_H + 0.55) / 2 + 0.22;
-      post.add(finial);
-      wallGroup.add(post); cornerPosts.push(post);
+      const pGrp = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.16, WALL_HEIGHT + 0.28, 1.16), copeMat);
+      base.position.y = (WALL_HEIGHT + 0.28) / 2; base.castShadow = true; base.receiveShadow = true;
+      pGrp.add(base);
+      const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.08, 16), matOpaque(0x6e543f, { rawMap: true }));
+      soil.position.y = WALL_HEIGHT + 0.28; pGrp.add(soil);
+      const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.56, 18, 16), matOpaque(0x769175, { rawMap: true, roughness: 0.9 }));
+      shrub.scale.set(1, 0.94, 1); shrub.position.y = WALL_HEIGHT + 0.68; shrub.castShadow = true; shrub.receiveShadow = true;
+      pGrp.add(shrub);
+      scene.add(pGrp); cornerPlanters.push(pGrp);
     }
 
     function updateArenaMeshes(size) {
       const h = size / 2;
+      const offset = h + WALL_THICKNESS / 2;
       activeFloor.scale.set(size, 1, size);
-      floorTex.repeat.set(Math.max(2, size / 4.4), Math.max(2, size / 4.4));
-      const cfg = [
-        [0, -h - 0.28, 0], [0, h + 0.28, 0],
-        [-h - 0.28, 0, Math.PI / 2], [h + 0.28, 0, Math.PI / 2]
-      ];
-      cfg.forEach(([x, z, rot], i) => {
-        wallBodies[i].scale.set(size + 0.56, 1, 1);
-        wallBodies[i].position.set(x, WALL_H / 2, z);
+      apronSlab.scale.set(size + 3.6, 1, size + 3.6);
+      tileTex.repeat.set(Math.max(2, size / 4.4), Math.max(2, size / 4.4));
+
+      [[0, -offset, 0], [0, offset, 0], [-offset, 0, Math.PI / 2], [offset, 0, Math.PI / 2]].forEach(([x, z, rot], i) => {
+        wallBodies[i].scale.set(size + WALL_THICKNESS, 1, 1);
+        wallBodies[i].position.set(x, WALL_HEIGHT / 2, z);
         wallBodies[i].rotation.y = rot;
-        wallCopings[i].scale.set(size + 0.68, 1, 1);
-        wallCopings[i].position.set(x, WALL_H + 0.1, z);
-        wallCopings[i].rotation.y = rot;
+        wallCopes[i].scale.set(size + WALL_THICKNESS + 0.14, 1, 1);
+        wallCopes[i].position.set(x, WALL_HEIGHT + 0.07, z);
+        wallCopes[i].rotation.y = rot;
       });
-      [[-h - 0.28, -h - 0.28], [h + 0.28, -h - 0.28], [-h - 0.28, h + 0.28], [h + 0.28, h + 0.28]].forEach(([x, z], i) => {
-        cornerPosts[i].position.set(x, (WALL_H + 0.55) / 2, z);
+
+      const po = h + WALL_THICKNESS * 0.66;
+      [[-po, -po], [po, -po], [-po, po], [po, po]].forEach(([x, z], i) => {
+        cornerPlanters[i].position.set(x, 0, z);
       });
     }
-    updateArenaMeshes(SHRINK_STEPS[0]);
+    updateArenaMeshes(ARENA_STAGES[0]);
 
     /* =========================================================================
-       5. ÜÇ ÖZGÜN TAM OPAK 3D KARAKTER FİGÜRİNİ
+       5. MATEMATİKSEL KAMERA KADRAJI (computeFittedCamera)
        ========================================================================= */
-    function addContactShadow(root, radius = 0.62) {
-      const blob = new THREE.Mesh(
-        new THREE.CircleGeometry(radius, 24),
-        new THREE.MeshBasicMaterial({ color: 0x2b2118, transparent: true, opacity: 0.28, depthWrite: false })
-      );
-      blob.rotation.x = -Math.PI / 2;
-      blob.position.y = 0.11;
-      root.add(blob);
-    }
+    const fittedCamPos = new THREE.Vector3(0, 28, 22);
+    const fittedCamTarget = new THREE.Vector3(0, 0, 1.5);
+    const tmpCam = new THREE.PerspectiveCamera(38, 16 / 9, 0.2, 180);
 
-    function addBaseRing(root, hex) {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.68, 0.80, 32),
-        opaqueMat(hex, { noSpeckle: true, roughness: 0.85 })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.125;
-      root.add(ring);
-      return ring;
-    }
+    function computeFittedCamera(arenaSize) {
+      const aspect = Math.max(0.35, window.innerWidth / Math.max(1, window.innerHeight));
+      const fov = 38;
+      const pitch = 56 * Math.PI / 180;
+      const halfOuterX = arenaSize / 2 + 1.9;
+      const halfOuterZ = arenaSize / 2 + 1.9;
+      const minY = 0;
+      const maxY = WALL_HEIGHT + 1.05;
 
-    function buildCharacter(charId, useMirror = false, ringHex = 0xc8523b) {
-      const p = CHAR_PALETTES[charId][useMirror ? 'mirror' : 'primary'];
-      const root = new THREE.Group();
-      addContactShadow(root, 0.64);
-      const baseRing = addBaseRing(root, ringHex);
+      const targetMinY = -0.84;
+      const targetMaxY = 0.72;
+      const targetCenterY = (targetMinY + targetMaxY) / 2;
+      const targetMaxAbsX = 0.90;
 
-      // Kendi ekranımızdaki 10 sn gizli konumlanma kesikli halkası (zemin düzlemi)
-      const stealthRing = new THREE.Group();
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2;
-        const seg = new THREE.Mesh(
-          new THREE.BoxGeometry(0.08, 0.03, 0.22),
-          opaqueMat(0x3c6e50, { noSpeckle: true, roughness: 0.88 })
-        );
-        seg.position.set(Math.sin(a) * 0.9, 0.13, Math.cos(a) * 0.9);
-        seg.rotation.y = a + Math.PI / 2;
-        stealthRing.add(seg);
+      const pts = [
+        new THREE.Vector3(-halfOuterX, minY, -halfOuterZ),
+        new THREE.Vector3(halfOuterX, minY, -halfOuterZ),
+        new THREE.Vector3(-halfOuterX, minY, halfOuterZ),
+        new THREE.Vector3(halfOuterX, minY, halfOuterZ),
+        new THREE.Vector3(-halfOuterX, maxY, -halfOuterZ),
+        new THREE.Vector3(halfOuterX, maxY, -halfOuterZ),
+        new THREE.Vector3(-halfOuterX, maxY, halfOuterZ),
+        new THREE.Vector3(halfOuterX, maxY, halfOuterZ)
+      ];
+
+      tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+      function measure(dist, shiftZ) {
+        tmpCam.position.set(0, sinP * dist, shiftZ + cosP * dist);
+        tmpCam.lookAt(0, 0, shiftZ);
+        tmpCam.updateMatrixWorld(true);
+        let minNdcY = Infinity, maxNdcY = -Infinity, maxAbsX = 0;
+        const v = new THREE.Vector3();
+        for (let i = 0; i < pts.length; i++) {
+          v.copy(pts[i]).project(tmpCam);
+          if (v.y < minNdcY) minNdcY = v.y;
+          if (v.y > maxNdcY) maxNdcY = v.y;
+          const ax = Math.abs(v.x);
+          if (ax > maxAbsX) maxAbsX = ax;
+        }
+        return { minNdcY, maxNdcY, maxAbsX };
       }
-      stealthRing.visible = false;
-      root.add(stealthRing);
 
-      const bodyGroup = new THREE.Group();
-      root.add(bodyGroup);
+      let lo = arenaSize * 0.6, hi = arenaSize * 5.2 + 12;
+      let bestPos = new THREE.Vector3(), bestTarget = new THREE.Vector3();
+
+      for (let iter = 0; iter < 22; iter++) {
+        const mid = (lo + hi) / 2;
+        let shiftZ = 0;
+        for (let s = 0; s < 5; s++) {
+          const m = measure(mid, shiftZ);
+          shiftZ -= ((m.minNdcY + m.maxNdcY) / 2 - targetCenterY) * (mid * 0.28);
+        }
+        const m = measure(mid, shiftZ);
+        if (m.minNdcY >= targetMinY && m.maxNdcY <= targetMaxY && m.maxAbsX <= targetMaxAbsX) {
+          hi = mid;
+          bestPos.set(0, sinP * mid, shiftZ + cosP * mid);
+          bestTarget.set(0, 0, shiftZ);
+        } else {
+          lo = mid;
+        }
+      }
+      if (bestPos.lengthSq() < 1) { bestPos.set(0, sinP * hi, cosP * hi); bestTarget.set(0, 0, 0); }
+      return { pos: bestPos, target: bestTarget, fov };
+    }
+
+    function applyFittedCameraInstant(arenaSize) {
+      const f = computeFittedCamera(arenaSize);
+      fittedCamPos.copy(f.pos);
+      fittedCamTarget.copy(f.target);
+      camera.fov = f.fov; camera.updateProjectionMatrix();
+      camera.position.copy(f.pos); camera.lookAt(f.target);
+    }
+
+    /* =========================================================================
+       6. DÖRT %100 TAM OPAK MAT 3D KARAKTER (TAKLA, PALAMUT, BURGU, KOZALAK)
+       ========================================================================= */
+    function buildFigurine(charId, slotHex) {
+      const root = new THREE.Group();
+
+      const shadowDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.62, 24),
+        new THREE.MeshBasicMaterial({ color: 0x2e2924, transparent: true, opacity: 0.22, depthWrite: false })
+      );
+      shadowDisc.rotation.x = -Math.PI / 2; shadowDisc.position.y = 0.11; root.add(shadowDisc);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.68, 0.84, 32),
+        matOpaque(slotHex, { rawMap: true, roughness: 0.84 })
+      );
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.125; root.add(ring);
+
+      const bodyGroup = new THREE.Group(); root.add(bodyGroup);
       const headGroup = new THREE.Group();
-      const leftFoot = new THREE.Group();
-      const rightFoot = new THREE.Group();
+      const leftFoot = new THREE.Group(), rightFoot = new THREE.Group();
       const weaponArm = new THREE.Group();
       const muzzlePoint = new THREE.Object3D();
-      let secondaryPivot = null;
 
-      function makeEye() {
-        const m = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), opaqueMat(0x231d19, { roughness: 0.3 }));
-        return m;
-      }
+      const accent = matOpaque(slotHex);
+      const eyeMat = matOpaque(0x1f1a16, { roughness: 0.45 });
+      function beadEye() { return new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), eyeMat); }
 
       if (charId === 'takla') {
-        const bodyMat = opaqueMat(p.body);
-        const accMat = opaqueMat(p.accent);
-        const trimMat = opaqueMat(p.trim);
-        const bootMat = opaqueMat(p.boot);
-
-        // Ayaklar
+        const peach = matOpaque(0xe49675), cream = matOpaque(0xf3ebdd), wood = matOpaque(0x6e472f), brass = matOpaque(0xb58d46);
         leftFoot.position.set(-0.2, 0.22, 0); rightFoot.position.set(0.2, 0.22, 0);
         [leftFoot, rightFoot].forEach(f => {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.36), bootMat);
-          b.position.set(0, -0.02, 0.06); b.castShadow = true; f.add(b); bodyGroup.add(f);
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.34), wood);
+          b.position.set(0, -0.02, 0.05); b.castShadow = true; f.add(b); bodyGroup.add(f);
         });
-        // Gövde
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.48, 22, 18), bodyMat);
-        torso.scale.set(0.96, 1.05, 0.94); torso.position.y = 0.68; torso.castShadow = true; bodyGroup.add(torso);
-        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 14), trimMat);
-        belly.scale.set(0.88, 0.92, 0.45); belly.position.set(0, 0.65, 0.32); bodyGroup.add(belly);
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.49, 22, 18), peach);
+        torso.scale.set(0.96, 1.04, 0.94); torso.position.y = 0.68; torso.castShadow = true; bodyGroup.add(torso);
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.35, 18, 14), cream);
+        belly.scale.set(0.88, 0.92, 0.45); belly.position.set(0, 0.64, 0.36); bodyGroup.add(belly);
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.095, 10, 22), accent);
+        collar.rotation.x = Math.PI / 2; collar.position.y = 1.06; collar.castShadow = true; bodyGroup.add(collar);
 
-        // Atkı + sarkan kuyruk
-        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.09, 10, 22), accMat);
-        scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.06; scarf.castShadow = true; bodyGroup.add(scarf);
-        secondaryPivot = new THREE.Group(); secondaryPivot.position.set(-0.24, 1.04, -0.2);
-        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.48), accMat);
-        tail.rotation.set(0.4, -0.3, 0); tail.castShadow = true; secondaryPivot.add(tail); bodyGroup.add(secondaryPivot);
-
-        // Kafa & Tilki kulakları
-        headGroup.position.set(0, 1.32, 0.04); bodyGroup.add(headGroup);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 22, 18), bodyMat);
-        head.scale.set(1.06, 0.96, 1.0); head.castShadow = true; headGroup.add(head);
+        headGroup.position.set(0, 1.33, 0.03); bodyGroup.add(headGroup);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.43, 22, 18), peach);
+        head.scale.set(1.04, 0.96, 1.0); head.castShadow = true; headGroup.add(head);
         [-1, 1].forEach(s => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.44, 6), bodyMat);
-          ear.position.set(s * 0.25, 0.38, -0.02); ear.rotation.z = -s * 0.24; ear.rotation.x = -0.15; ear.castShadow = true;
-          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 6), accMat);
-          inner.position.set(0, -0.03, 0.07); ear.add(inner); headGroup.add(ear);
-          const eye = makeEye(); eye.position.set(s * 0.16, 0.05, 0.38); headGroup.add(eye);
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 6), peach);
+          ear.position.set(s * 0.26, 0.34, -0.02); ear.rotation.z = -s * 0.28; ear.castShadow = true; headGroup.add(ear);
+          const e = beadEye(); e.position.set(s * 0.16, 0.04, 0.39); headGroup.add(e);
         });
-        const snout = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.24, 8), trimMat);
-        snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.06, 0.44); headGroup.add(snout);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), bootMat);
-        nose.position.set(0, -0.05, 0.56); headGroup.add(nose);
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), cream);
+        snout.scale.set(1.1, 0.78, 0.9); snout.position.set(0, -0.06, 0.39); headGroup.add(snout);
 
-        // Silah Kolu (Walnut & Brass flared blaster)
-        weaponArm.position.set(0.46, 0.85, 0.12); bodyGroup.add(weaponArm);
-        const stock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.52), opaqueMat(p.wood));
+        const lPaw = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), peach);
+        lPaw.position.set(-0.49, 0.76, 0.12); lPaw.castShadow = true; bodyGroup.add(lPaw);
+
+        weaponArm.position.set(0.48, 0.82, 0.12); bodyGroup.add(weaponArm);
+        const stock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.52), wood);
         stock.position.set(0, 0, 0.2); stock.castShadow = true; weaponArm.add(stock);
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.065, 0.48, 12), opaqueMat(p.brass, { roughness: 0.4, metalness: 0.3 }));
-        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.04, 0.56); barrel.castShadow = true; weaponArm.add(barrel);
-        muzzlePoint.position.set(0, 0.04, 0.82); weaponArm.add(muzzlePoint);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.072, 0.44, 12), brass);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.03, 0.54); barrel.castShadow = true; weaponArm.add(barrel);
+        muzzlePoint.position.set(0, 0.03, 0.8); weaponArm.add(muzzlePoint);
       } else if (charId === 'palamut') {
-        const tunicMat = opaqueMat(p.tunic);
-        const capMat = opaqueMat(p.cap);
-        const trimMat = opaqueMat(p.trim);
-        const faceMat = opaqueMat(p.face);
-        const bootMat = opaqueMat(p.boot);
-
-        leftFoot.position.set(-0.24, 0.22, 0); rightFoot.position.set(0.24, 0.22, 0);
+        const sage = matOpaque(0x6f8a75), honey = matOpaque(0xa87439), cream = matOpaque(0xf0e6d2), bark = matOpaque(0x5b3b28), brass = matOpaque(0xb58d46);
+        leftFoot.position.set(-0.22, 0.22, 0); rightFoot.position.set(0.22, 0.22, 0);
         [leftFoot, rightFoot].forEach(f => {
-          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.24, 12), bootMat);
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.24, 12), bark);
           b.position.y = -0.02; b.castShadow = true; f.add(b); bodyGroup.add(f);
         });
-        const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.68, 0.82, 18), tunicMat);
-        cape.position.y = 0.64; cape.castShadow = true; bodyGroup.add(cape);
-        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.065, 10, 22), trimMat);
-        belt.rotation.x = Math.PI / 2; belt.position.y = 0.48; bodyGroup.add(belt);
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.5, 22, 18), sage);
+        torso.scale.set(0.98, 1.0, 0.94); torso.position.y = 0.68; torso.castShadow = true; bodyGroup.add(torso);
+        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.08, 10, 22), accent);
+        belt.rotation.x = Math.PI / 2; belt.position.y = 0.58; bodyGroup.add(belt);
 
         headGroup.position.set(0, 1.24, 0.02); bodyGroup.add(headGroup);
-        const face = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 16), faceMat);
+        const face = new THREE.Mesh(new THREE.SphereGeometry(0.41, 20, 16), cream);
         face.castShadow = true; headGroup.add(face);
         [-1, 1].forEach(s => {
-          const eye = makeEye(); eye.position.set(s * 0.15, -0.01, 0.36); headGroup.add(eye);
-          const ck = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), opaqueMat(0xd6896d));
-          ck.scale.set(1.2, 0.65, 0.4); ck.position.set(s * 0.24, -0.09, 0.31); headGroup.add(ck);
+          const e = beadEye(); e.position.set(s * 0.16, -0.01, 0.37); headGroup.add(e);
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 6), cream);
+          tuft.position.set(s * 0.36, 0.14, 0); tuft.rotation.z = -s * 0.6; headGroup.add(tuft);
         });
-
-        // Palamut Şapka + Sap + Yaprak Filizi
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.55, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), capMat);
-        dome.position.y = 0.12; dome.castShadow = true; headGroup.add(dome);
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.08, 10, 24), capMat);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.54, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), honey);
+        cap.position.y = 0.12; cap.castShadow = true; headGroup.add(cap);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.08, 10, 24), bark);
         rim.rotation.x = Math.PI / 2; rim.position.y = 0.14; rim.castShadow = true; headGroup.add(rim);
-        secondaryPivot = new THREE.Group(); secondaryPivot.position.set(0, 0.65, 0);
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.28, 8), bootMat);
-        stem.position.y = 0.12; stem.rotation.z = -0.25; stem.castShadow = true;
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), opaqueMat(p.leaf));
-        leaf.scale.set(1.4, 0.35, 0.75); leaf.position.set(0.18, 0.24, 0); leaf.rotation.z = 0.38; leaf.castShadow = true;
-        secondaryPivot.add(stem, leaf); headGroup.add(secondaryPivot);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.26, 8), bark);
+        stem.position.set(0.04, 0.72, 0); stem.rotation.z = -0.22; stem.castShadow = true; headGroup.add(stem);
 
-        // Cork & Brass Puff Cannon
-        weaponArm.position.set(0.54, 0.85, 0.14); bodyGroup.add(weaponArm);
-        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.135, 0.78, 14), opaqueMat(p.brass, { roughness: 0.42, metalness: 0.3 }));
-        tube.rotation.x = Math.PI / 2; tube.position.set(0, 0, 0.28); tube.castShadow = true; weaponArm.add(tube);
-        const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.18, 12), opaqueMat(0xc99f6e));
-        cork.rotation.x = Math.PI / 2; cork.position.set(0, 0, 0.72); cork.castShadow = true; weaponArm.add(cork);
-        muzzlePoint.position.set(0, 0, 0.82); weaponArm.add(muzzlePoint);
-      } else {
-        // BURGU
-        const bodyMat = opaqueMat(p.body);
-        const shellMat = opaqueMat(p.shell);
-        const beretMat = opaqueMat(p.beret);
-        const faceMat = opaqueMat(p.face);
-        const bootMat = opaqueMat(p.boot);
-
-        leftFoot.position.set(-0.21, 0.22, 0); rightFoot.position.set(0.21, 0.22, 0);
+        weaponArm.position.set(0.5, 0.82, 0.12); bodyGroup.add(weaponArm);
+        const oak = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.5), bark);
+        oak.position.set(0, 0, 0.2); oak.castShadow = true; weaponArm.add(oak);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.095, 0.46, 14), brass);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, 0.52); barrel.castShadow = true; weaponArm.add(barrel);
+        muzzlePoint.position.set(0, 0.02, 0.78); weaponArm.add(muzzlePoint);
+      } else if (charId === 'burgu') {
+        const blue = matOpaque(0x6788ad), mustard = matOpaque(0xd09b3e), cream = matOpaque(0xf2e7d2), cheek = matOpaque(0xe09582), brass = matOpaque(0xb58d46);
+        leftFoot.position.set(-0.2, 0.22, 0); rightFoot.position.set(0.2, 0.22, 0);
         [leftFoot, rightFoot].forEach(f => {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.32), bootMat);
-          b.position.y = -0.02; b.castShadow = true; f.add(b); bodyGroup.add(f);
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.34), mustard);
+          b.position.set(0, -0.02, 0.05); b.castShadow = true; f.add(b); bodyGroup.add(f);
         });
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.45, 22, 18), bodyMat);
-        torso.scale.set(0.95, 1.0, 0.95); torso.position.y = 0.65; torso.castShadow = true; bodyGroup.add(torso);
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.47, 22, 18), blue);
+        torso.scale.set(0.96, 1.0, 0.94); torso.position.y = 0.66; torso.castShadow = true; bodyGroup.add(torso);
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), cream);
+        belly.scale.set(0.9, 0.9, 0.42); belly.position.set(0, 0.63, 0.36); bodyGroup.add(belly);
+        const neck = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.09, 10, 22), accent);
+        neck.rotation.x = Math.PI / 2; neck.position.y = 1.02; neck.castShadow = true; bodyGroup.add(neck);
 
-        // Spiral Kabuk Sırt Çantası
-        const shellGrp = new THREE.Group();
-        shellGrp.position.set(0, 0.72, -0.44); shellGrp.rotation.y = Math.PI / 2;
-        const coil1 = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.16, 14, 28), shellMat);
-        coil1.castShadow = true;
-        const coil2 = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.12, 12, 20), opaqueMat(p.bronze, { roughness: 0.42, metalness: 0.3 }));
-        coil2.position.z = 0.05;
-        shellGrp.add(coil1, coil2); bodyGroup.add(shellGrp);
-
-        headGroup.position.set(0, 1.24, 0.05); bodyGroup.add(headGroup);
-        const face = new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 16), faceMat);
+        headGroup.position.set(0, 1.24, 0.03); bodyGroup.add(headGroup);
+        const face = new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 16), cream);
         face.castShadow = true; headGroup.add(face);
-        [-1, 1].forEach(s => { const eye = makeEye(); eye.position.set(s * 0.14, 0.04, 0.34); headGroup.add(eye); });
-
-        // Eğik Bere + Yaylı Antenler
-        const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.16, 20), beretMat);
-        beret.position.set(0.06, 0.32, -0.02); beret.rotation.z = -0.22; beret.castShadow = true; headGroup.add(beret);
-        secondaryPivot = new THREE.Group(); secondaryPivot.position.set(0, 0.38, 0.04);
         [-1, 1].forEach(s => {
-          const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.36, 8), bodyMat);
-          ant.position.set(s * 0.16, 0.16, 0); ant.rotation.z = -s * 0.35;
-          const bead = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), shellMat);
-          bead.position.set(s * 0.24, 0.34, 0); bead.castShadow = true;
-          secondaryPivot.add(ant, bead);
+          const e = beadEye(); e.position.set(s * 0.14, 0.03, 0.35); headGroup.add(e);
+          const ck = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), cheek);
+          ck.scale.set(1.2, 0.65, 0.4); ck.position.set(s * 0.24, -0.08, 0.3); headGroup.add(ck);
         });
-        headGroup.add(secondaryPivot);
+        const s1 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.13, 12, 24), blue); s1.rotation.x = Math.PI / 2; s1.position.y = 0.32; s1.castShadow = true;
+        const s2 = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.11, 12, 20), mustard); s2.rotation.x = Math.PI / 2; s2.position.y = 0.50; s2.castShadow = true;
+        const s3 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), blue); s3.position.y = 0.64; s3.castShadow = true;
+        headGroup.add(s1, s2, s3);
 
-        // Ring Spinner Pistol
-        weaponArm.position.set(0.48, 0.85, 0.12); bodyGroup.add(weaponArm);
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.42), opaqueMat(p.bronze, { roughness: 0.4, metalness: 0.3 }));
+        weaponArm.position.set(0.48, 0.82, 0.12); bodyGroup.add(weaponArm);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.2, 0.48), mustard);
         grip.position.set(0, 0, 0.18); grip.castShadow = true; weaponArm.add(grip);
-        const ringSpin = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.04, 10, 20), shellMat);
-        ringSpin.position.set(0, 0.04, 0.46); weaponArm.add(ringSpin);
-        muzzlePoint.position.set(0, 0.04, 0.62); weaponArm.add(muzzlePoint);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.08, 0.44, 12), brass);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.03, 0.5); barrel.castShadow = true; weaponArm.add(barrel);
+        muzzlePoint.position.set(0, 0.03, 0.75); weaponArm.add(muzzlePoint);
+      } else {
+        // KOZALAK (4. karakter: katmanlı kozalak taçlı baykuş/kirpi figür)
+        const cedar = matOpaque(0x8a5d42), pine = matOpaque(0x5b3b28), cream = matOpaque(0xf2e8d6), beak = matOpaque(0xd49237), brass = matOpaque(0xb58d46);
+        leftFoot.position.set(-0.2, 0.22, 0); rightFoot.position.set(0.2, 0.22, 0);
+        [leftFoot, rightFoot].forEach(f => {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.34), beak);
+          b.position.set(0, -0.02, 0.05); b.castShadow = true; f.add(b); bodyGroup.add(f);
+        });
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.49, 22, 18), cedar);
+        torso.scale.set(1.0, 0.96, 0.96); torso.position.y = 0.66; torso.castShadow = true; bodyGroup.add(torso);
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.35, 18, 14), cream);
+        belly.scale.set(0.9, 0.9, 0.44); belly.position.set(0, 0.62, 0.37); bodyGroup.add(belly);
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.095, 10, 22), accent);
+        scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.02; scarf.castShadow = true; bodyGroup.add(scarf);
+
+        headGroup.position.set(0, 1.24, 0.02); bodyGroup.add(headGroup);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), cream);
+        head.castShadow = true; headGroup.add(head);
+        [-1, 1].forEach(s => {
+          const e = beadEye(); e.position.set(s * 0.16, 0.02, 0.37); headGroup.add(e);
+          const wing = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), pine);
+          wing.scale.set(0.4, 0.9, 1.1); wing.position.set(s * 0.5, 0.72, -0.02); wing.castShadow = true; bodyGroup.add(wing);
+        });
+        const bill = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 5), beak);
+        bill.rotation.x = Math.PI / 2; bill.position.set(0, -0.06, 0.44); bill.castShadow = true; headGroup.add(bill);
+        // Katmanlı kozalak tacı
+        const t1 = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.34, 8), pine); t1.position.y = 0.28; t1.castShadow = true;
+        const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.34, 8), cedar); t2.position.y = 0.48; t2.rotation.y = Math.PI / 8; t2.castShadow = true;
+        const t3 = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.3, 7), pine); t3.position.y = 0.68; t3.castShadow = true;
+        headGroup.add(t1, t2, t3);
+
+        weaponArm.position.set(0.5, 0.82, 0.14); bodyGroup.add(weaponArm);
+        const stock = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.2, 0.48), pine);
+        stock.position.set(0, 0, 0.18); stock.castShadow = true; weaponArm.add(stock);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.46, 12), brass);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.03, 0.5); barrel.castShadow = true; weaponArm.add(barrel);
+        muzzlePoint.position.set(0, 0.03, 0.76); weaponArm.add(muzzlePoint);
       }
 
-      return { root, bodyGroup, headGroup, leftFoot, rightFoot, weaponArm, muzzlePoint, secondaryPivot, baseRing, stealthRing, walkPhase: 0, popTimer: 0, hitAnim: 0, recoil: 0 };
+      return { root, bodyGroup, headGroup, leftFoot, rightFoot, weaponArm, muzzlePoint, walkPhase: 0, popTimer: 0, hitAnim: 0, recoil: 0 };
     }
 
     /* =========================================================================
-       6. NİŞAN ÇİZGİLERİ, MERMİLER & PARÇACIKLAR
+       7. NİŞAN ÇİZGİLERİ, MERMİLER & PARÇACIKLAR
        ========================================================================= */
     function createAimLine(hex) {
       const grp = new THREE.Group();
       const segs = [];
-      const mat = opaqueMat(hex, { noSpeckle: true, roughness: 0.82 });
+      const mat = matOpaque(hex, { rawMap: true, roughness: 0.82 });
       for (let i = 0; i < 24; i++) {
-        const s = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.04, 0.5), mat);
+        const s = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.04, 0.48), mat);
         s.visible = false; grp.add(s); segs.push(s);
       }
-      const chevron = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.36, 4), mat);
-      chevron.rotation.x = Math.PI / 2; chevron.scale.set(1, 1, 0.4); grp.add(chevron);
-      grp.visible = false;
-      scene.add(grp);
-      return { grp, segs, chevron, mat };
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat);
+      grp.add(tip); grp.visible = false; scene.add(grp);
+      return { grp, segs, tip, mat };
     }
-    const myAimLine = createAimLine(0xc8523b);
-    const opAimLine = createAimLine(0x2f4d85);
+
+    function createBullet(hex) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.58, 12), matOpaque(0xc48823, { rawMap: true, roughness: 0.5 }));
+      body.rotation.x = Math.PI / 2;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.115, 0.24, 12), matOpaque(hex, { rawMap: true, roughness: 0.5 }));
+      head.rotation.x = Math.PI / 2; head.position.z = 0.36;
+      g.add(body, head); g.visible = false; scene.add(g);
+      return g;
+    }
+
+    const aimLines = SLOT_COLORS.map(c => createAimLine(c.hex));
+    const bullets = SLOT_COLORS.map(c => createBullet(c.hex));
 
     function raySquare(ox, oz, angle, half) {
       const dx = Math.sin(angle), dz = Math.cos(angle);
@@ -899,6 +1105,7 @@
       return { x: ox + dx * t, z: oz + dz * t, t: isFinite(t) ? t : 0 };
     }
 
+    // Swept segment-circle intersection (mermi tünel geçmez)
     function rayCircle(ox, oz, angle, cx, cz, r) {
       const dx = Math.sin(angle), dz = Math.cos(angle);
       const fx = ox - cx, fz = oz - cz;
@@ -913,7 +1120,7 @@
     function updateAimLineVis(line, ox, oz, angle, size, locked, baseHex) {
       const hit = raySquare(ox, oz, angle, size / 2);
       const dx = Math.sin(angle), dz = Math.cos(angle);
-      line.mat.color.setHex(locked ? 0x9f2c1f : baseHex);
+      line.mat.color.setHex(locked ? baseHex : baseHex);
       const count = Math.min(line.segs.length, Math.max(1, Math.floor(hit.t / (locked ? 0.56 : 0.92))));
       for (let i = 0; i < line.segs.length; i++) {
         const s = line.segs[i];
@@ -921,73 +1128,61 @@
           const dist = 0.9 + i * (hit.t - 1.0) / Math.max(1, count);
           if (dist >= hit.t) { s.visible = false; continue; }
           s.visible = true;
-          s.scale.z = locked ? 1.5 : 0.85;
+          s.scale.z = locked ? 1.68 : 0.84;
           s.position.set(ox + dx * dist, 0.2, oz + dz * dist);
           s.rotation.y = angle;
         } else s.visible = false;
       }
-      line.chevron.position.set(hit.x - dx * 0.25, 0.24, hit.z - dz * 0.25);
-      line.chevron.rotation.y = angle;
+      line.tip.position.set(hit.x - dx * 0.14, 0.24, hit.z - dz * 0.14);
     }
-
-    function createProjectileMesh(hex) {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.62, 12), opaqueMat(0xc99f6e, { noSpeckle: true }));
-      body.rotation.x = Math.PI / 2;
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 12), opaqueMat(hex, { noSpeckle: true, roughness: 0.45, metalness: 0.3 }));
-      tip.rotation.x = Math.PI / 2; tip.position.z = 0.38;
-      g.add(body, tip); g.visible = false; scene.add(g);
-      return g;
-    }
-    const dart1 = createProjectileMesh(0xc8523b);
-    const dart2 = createProjectileMesh(0x2f4d85);
 
     const particles = [];
     const puffGeo = new THREE.SphereGeometry(0.14, 10, 8);
-    function spawnDustBurst(x, y, z, hex, count = 10, speed = 4.5) {
+    function burst(x, y, z, hex, count = 12, speed = 4.6) {
       for (let i = 0; i < count; i++) {
-        const m = new THREE.Mesh(puffGeo, opaqueMat(hex, { noSpeckle: true, roughness: 0.94 }));
-        m.position.set(x, y, z);
-        scene.add(m);
+        const m = new THREE.Mesh(puffGeo, matOpaque(hex, { rawMap: true, roughness: 0.92 }));
+        m.position.set(x, y, z); scene.add(m);
         const a = Math.random() * Math.PI * 2;
         const sp = speed * (0.4 + Math.random() * 0.8);
-        particles.push({ mesh: m, vx: Math.cos(a) * sp, vy: 1.4 + Math.random() * 3.0, vz: Math.sin(a) * sp, life: 0.55 + Math.random() * 0.3, max: 0.85 });
+        particles.push({ mesh: m, vx: Math.cos(a) * sp, vy: 1.6 + Math.random() * 2.8, vz: Math.sin(a) * sp, life: 0.55 + Math.random() * 0.3, max: 0.85 });
       }
     }
 
     /* =========================================================================
-       7. OYUN DURUMU & YARDIMCI FONKSİYONLAR
+       8. OYUN DURUMU & SİMETRİK SPAWN (2 / 3 / 4 OYUNCU)
        ========================================================================= */
     const ui = {
       lobby: document.getElementById('lobbyOverlay'),
       room: document.getElementById('roomOverlay'),
       hud: document.getElementById('gameHud'),
-      stealthHint: document.getElementById('stealthHint'),
+      hint: document.getElementById('stealthHint'),
       lockChip: document.getElementById('lockChip'),
+      menuIcon: document.getElementById('menuIconBtn'),
       banner: document.getElementById('centerBanner'),
       bannerTitle: document.getElementById('bannerTitle'),
       bannerSub: document.getElementById('bannerSub'),
       gameOver: document.getElementById('gameOverOverlay'),
       notice: document.getElementById('noticeOverlay'),
       lbTop: document.getElementById('lbTop'),
-      lbBot: document.getElementById('lbBot')
+      lbBot: document.getElementById('lbBot'),
+      vignette: document.getElementById('killVignette')
     };
 
     const state = {
-      mode: 'lobby',         // 'lobby' | 'bot' | 'host' | 'guest'
-      phase: 'LOBBY',        // 'LOBBY' | 'ROUND_INTRO' | 'STEALTH' | 'REVEAL' | 'FIRE' | 'OUTCOME' | 'GAME_OVER'
+      mode: 'lobby', // 'lobby' | 'bot' | 'host' | 'guest'
+      phase: 'LOBBY', // 'LOBBY' | 'STEALTH' | 'STEALTH_WAIT' | 'REVEAL' | 'FIRE' | 'OUTCOME' | 'GAME_OVER'
       myChar: 'takla',
-      opChar: 'palamut',
-      myName: 'SEN',
-      opName: 'RAKİP',
-      roundId: 0,
+      myName: 'Oyuncu',
+      myId: 'local-0',
+      botCount: 2,
+      roundId: 1,
       shrinkIdx: 0,
-      arenaSize: SHRINK_STEPS[0],
-      targetArenaSize: SHRINK_STEPS[0],
-      scores: { p1: 0, p2: 0 },
-      me: { x: -6, z: -6, angle: Math.PI / 4 },
-      op: { x: 6, z: 6, angle: -Math.PI * 0.75 },
-      aimLocked: false,
+      arenaSize: ARENA_STAGES[0],
+      targetArenaSize: ARENA_STAGES[0],
+      // players: [{ id, slot, name, char, isBot, score, x, z, angle, locked, connected }]
+      players: [],
+      roomCode: '',
+      lastJoinCode: '',
       timer: 0,
       lastSec: -1,
       fireData: null,
@@ -995,97 +1190,850 @@
       hitstop: 0,
       impactDone: false,
       killcam: false,
-      bannerTimeout: null,
-      botTarget: { x: 0, z: 0, t: 0 },
-      guestLockedPayload: null,
-      hostLockedPayload: null
+      bannerTimer: null,
+      botTargets: {},
+      lockedCount: 0,
+      totalCount: 2
     };
 
     let previewFig = null;
-    let meFig = null;
-    let opFig = null;
+    const activeFigs = new Map(); // playerId -> fig
 
-    function rebuildPreviewFig() {
+    function refreshPreview() {
       if (previewFig) scene.remove(previewFig.root);
-      previewFig = buildCharacter(state.myChar, false, 0xc8523b);
+      previewFig = buildFigurine(state.myChar, SLOT_COLORS[0].hex);
       previewFig.root.position.set(0, 0, 0);
       scene.add(previewFig.root);
     }
-    rebuildPreviewFig();
+    refreshPreview();
 
-    function spawnMatchFigurines() {
-      if (meFig) scene.remove(meFig.root);
-      if (opFig) scene.remove(opFig.root);
-      const sameChar = state.myChar === state.opChar;
-      const isGuest = state.mode === 'guest';
-      meFig = buildCharacter(state.myChar, isGuest && sameChar, 0xc8523b);
-      opFig = buildCharacter(state.opChar, !isGuest && sameChar, 0x2f4d85);
-      scene.add(meFig.root, opFig.root);
+    function clearActiveFigs() {
+      activeFigs.forEach(f => scene.remove(f.root));
+      activeFigs.clear();
+      aimLines.forEach(l => l.grp.visible = false);
+      bullets.forEach(b => b.visible = false);
     }
 
+    function spawnAllFigs() {
+      clearActiveFigs();
+      state.players.forEach(p => {
+        const col = SLOT_COLORS[p.slot % 4];
+        const f = buildFigurine(p.char, col.hex);
+        scene.add(f.root);
+        activeFigs.set(p.id, f);
+      });
+    }
+
+    function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function getSymmetricSpawns(count, size) {
+      const lim = Math.max(1.2, size / 2 - PLAYER_RADIUS - 0.85);
+      if (count <= 2) {
+        return [
+          { x: -lim, z: lim, angle: Math.atan2(1, -1) },
+          { x: lim, z: -lim, angle: Math.atan2(-1, 1) }
+        ];
+      }
+      if (count === 3) {
+        return [
+          { x: 0, z: -lim * 0.9, angle: 0 },
+          { x: -lim * 0.92, z: lim * 0.78, angle: Math.atan2(0.7, -1) },
+          { x: lim * 0.92, z: lim * 0.78, angle: Math.atan2(-0.7, -1) }
+        ];
+      }
+      return [
+        { x: -lim, z: lim, angle: Math.atan2(1, -1) },
+        { x: lim, z: -lim, angle: Math.atan2(-1, 1) },
+        { x: -lim, z: -lim, angle: Math.atan2(1, 1) },
+        { x: lim, z: lim, angle: Math.atan2(-1, -1) }
+      ];
+    }
+
+    function getMe() { return state.players.find(p => p.id === state.myId) || state.players[0]; }
+
     function showBanner(title, sub = '', ms = 1650) {
-      if (state.bannerTimeout) clearTimeout(state.bannerTimeout);
+      if (state.bannerTimer) clearTimeout(state.bannerTimer);
       ui.banner.classList.remove('hidden', 'banner-anim');
       void ui.banner.offsetWidth;
       ui.bannerTitle.textContent = title;
       ui.bannerSub.textContent = sub;
       ui.banner.classList.add('banner-anim');
-      state.bannerTimeout = setTimeout(() => ui.banner.classList.add('hidden'), ms);
+      state.bannerTimer = setTimeout(() => ui.banner.classList.add('hidden'), ms);
+    }
+
+    function renderHudCard(p) {
+      const col = SLOT_COLORS[p.slot % 4];
+      const isMe = p.id === state.myId;
+      const tag = isMe ? 'SEN' : (p.isBot ? 'BOT' : '');
+      const pips = [0, 1, 2].map(i =>
+        `<span class="score-dot" style="${i < p.score ? `background:${col.css};border-color:${col.dark};transform:scale(1.14);` : ''}"></span>`
+      ).join('');
+      const lockIcon = (state.phase === 'STEALTH' || state.phase === 'REVEAL') && (isMe ? p.locked : p.locked)
+        ? `<span class="text-[9px] font-extrabold text-[#526b57]">✓</span>` : '';
+      return `
+        <div class="glass-card rounded-2xl px-2.5 py-1 flex items-center gap-2 min-w-[96px]">
+          <div class="leading-tight flex-1 min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${col.css}"></span>
+              <span class="text-[9.5px] font-extrabold uppercase tracking-wide text-[#2e2924] truncate">${tag || p.name}</span>
+              ${lockIcon}
+            </div>
+            <div class="flex items-center gap-1 mt-0.5">${pips}</div>
+          </div>
+          <div class="font-mono-num text-lg sm:text-xl font-extrabold text-[#2e2924]">${p.score}</div>
+        </div>
+      `;
     }
 
     function updateHud() {
-      const isGuest = state.mode === 'guest';
-      const mySc = isGuest ? state.scores.p2 : state.scores.p1;
-      const opSc = isGuest ? state.scores.p1 : state.scores.p2;
-      document.getElementById('hudMeName').textContent = state.myName || 'SEN';
-      document.getElementById('hudOpName').textContent = state.opName || (state.mode === 'bot' ? 'BOT' : 'RAKİP');
-      document.getElementById('hudMeScore').textContent = mySc;
-      document.getElementById('hudOpScore').textContent = opSc;
-      for (let i = 0; i < 3; i++) {
-        document.getElementById('mePip' + i).classList.toggle('on-me', i < mySc);
-        document.getElementById('opPip' + i).classList.toggle('on-op', i < opSc);
+      const leftEl = document.getElementById('hudLeftGroup');
+      const rightEl = document.getElementById('hudRightGroup');
+      const count = state.players.length;
+      if (count <= 2) {
+        leftEl.innerHTML = state.players[0] ? renderHudCard(state.players[0]) : '';
+        rightEl.innerHTML = state.players[1] ? renderHudCard(state.players[1]) : '';
+      } else {
+        leftEl.innerHTML = state.players.slice(0, 2).map(renderHudCard).join('');
+        rightEl.innerHTML = state.players.slice(2, 4).map(renderHudCard).join('');
       }
       document.getElementById('hudArenaLabel').textContent = `${state.targetArenaSize}m`;
-      const dotsEl = document.getElementById('shrinkDots');
-      dotsEl.innerHTML = SHRINK_STEPS.map((_, i) =>
-        `<span class="w-1.5 h-1.5 rounded-full ${i === state.shrinkIdx ? 'bg-[#c8523b]' : (i < state.shrinkIdx ? 'bg-[#2a231e]/25' : 'bg-[#2a231e]/55')}"></span>`
-      ).join('');
+      const dots = document.querySelectorAll('#shrinkDots .shrink-dot');
+      dots.forEach((d, i) => {
+        d.className = `shrink-dot ${i < state.shrinkIdx ? 'done' : (i === state.shrinkIdx ? 'active' : '')}`;
+      });
+      const lockBadge = document.getElementById('hudLockedCount');
+      if (state.phase === 'STEALTH') {
+        lockBadge.classList.remove('hidden');
+        lockBadge.textContent = `${state.lockedCount}/${state.totalCount} Kilitli`;
+      } else {
+        lockBadge.classList.add('hidden');
+      }
     }
 
     function updateLockChip() {
-      if (state.aimLocked) {
-        ui.lockChip.textContent = 'KİLİTLİ';
-        ui.lockChip.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#c8523b] text-[#fbf6ec]';
+      const me = getMe();
+      if (!me) return;
+      if (me.locked) {
+        ui.lockChip.textContent = 'Kilitli ✓ (Açmak için Sol Tık)';
+        ui.lockChip.className = 'font-extrabold text-[#c45742]';
       } else {
-        ui.lockChip.textContent = 'SERBEST';
-        ui.lockChip.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#3c6e50]/15 text-[#2c543c] border border-[#3c6e50]/35';
+        ui.lockChip.textContent = 'Sol Tık: Kilitle / Aç';
+        ui.lockChip.className = 'font-extrabold text-[#526b57]';
       }
     }
 
-    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-    function lerp(a, b, t) { return a + (b - a) * t; }
+    /* =========================================================================
+       9. PEERJS YILDIZ TOPOLOJİSİ (HOST ↔ MAKS 3 GUEST)
+       ========================================================================= */
+    let peer = null;
+    const hostConns = new Map(); // guestPeerId -> DataConnection
+    let guestConn = null;
+    let helloInterval = null, inputInterval = null, joinTimeout = null;
+    let iceState = '-', serverState = '-';
 
-    function oppositeSpawns(size) {
-      const lim = size / 2 - PLAYER_RADIUS - 0.9;
-      return {
-        p1: { x: -lim, z: -lim, angle: Math.atan2(1, 1) },
-        p2: { x: lim, z: lim, angle: Math.atan2(-1, -1) }
+    function updateDiag() {
+      document.getElementById('roomDiagLine').textContent = `Sunucu: ${serverState} | ICE: ${iceState}${state.roomCode ? ' | ' + state.roomCode : ''}`;
+    }
+
+    function clearTimers() {
+      if (helloInterval) { clearInterval(helloInterval); helloInterval = null; }
+      if (inputInterval) { clearInterval(inputInterval); inputInterval = null; }
+      if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
+    }
+
+    function cleanupNet() {
+      clearTimers();
+      hostConns.forEach(c => { try { c.close(); } catch (e) {} });
+      hostConns.clear();
+      if (guestConn) { try { guestConn.close(); } catch (e) {} guestConn = null; }
+      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      iceState = '-'; serverState = '-'; updateDiag();
+    }
+
+    function sendTo(c, obj) {
+      if (c && c.open) {
+        try { c.send(obj); } catch (e) { addLog(`Gönderim hatası: ${e.message}`); }
+      }
+    }
+
+    function broadcast(obj) {
+      hostConns.forEach(c => sendTo(c, obj));
+    }
+
+    function attachIceMonitor(c) {
+      try {
+        const pc = c.peerConnection;
+        if (!pc || !pc.addEventListener) return;
+        iceState = pc.iceConnectionState || 'new'; updateDiag();
+        pc.addEventListener('iceconnectionstatechange', () => {
+          iceState = pc.iceConnectionState || '-'; updateDiag();
+          addLog(`ICE durumu: ${iceState}`);
+        });
+      } catch (e) {}
+    }
+
+    function renderLobbySlots() {
+      const grid = document.getElementById('lobbySlotsGrid');
+      const cnt = state.players.length;
+      document.getElementById('lobbyCountBadge').textContent = `${cnt}/${MAX_PLAYERS}`;
+      let html = '';
+      for (let slot = 0; slot < MAX_PLAYERS; slot++) {
+        const p = state.players.find(pl => pl.slot === slot);
+        const col = SLOT_COLORS[slot];
+        if (p) {
+          const meTag = p.id === state.myId ? ' · SEN' : '';
+          html += `
+            <div class="bg-white/90 border border-[#d5c7b2] rounded-xl px-2.5 py-2 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${col.css}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-[#2e2924] truncate">${p.name}${meTag}</div>
+                <div class="text-[10px] font-semibold text-[#6e6052]">${CHAR_LABELS[p.char] || p.char} · ${col.name}</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-md bg-[#6f8a75]/18 text-[#415c46] text-[9px] font-extrabold">Hazır</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="bg-[#efe8da]/60 border border-dashed border-[#cbbba2] rounded-xl px-2.5 py-2 flex items-center gap-2 opacity-75">
+              <span class="w-3 h-3 rounded-full border border-[#a6957e] shrink-0"></span>
+              <div class="text-[10px] font-semibold text-[#7a6957]">Boş slot — linkle bekleniyor</div>
+            </div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+
+      if (state.mode === 'host') {
+        const startBtn = document.getElementById('btnStartOnlineMatch');
+        startBtn.classList.remove('hidden');
+        const ok = cnt >= MIN_PLAYERS;
+        startBtn.disabled = !ok;
+        startBtn.classList.toggle('opacity-45', !ok);
+        startBtn.classList.toggle('cursor-not-allowed', !ok);
+        startBtn.textContent = `Maçı Başlat (${cnt}/${MAX_PLAYERS})`;
+      }
+    }
+
+    function showRoomError(humanMsg, rawCode = '') {
+      clearTimers();
+      document.getElementById('guestSpinner').classList.add('hidden');
+      document.getElementById('roomStatusDot').className = 'w-2 h-2 rounded-full bg-[#c45742]';
+      document.getElementById('roomStatusText').textContent = 'BAĞLANTI HATASI';
+      document.getElementById('roomErrorMsg').textContent = humanMsg;
+      document.getElementById('roomErrorRaw').textContent = rawCode ? `Hata: ${rawCode}` : '';
+      document.getElementById('roomErrorBox').classList.remove('hidden');
+      if (state.mode === 'guest') document.getElementById('btnRetryRoom').classList.remove('hidden');
+    }
+
+    function getFreeSlot() {
+      for (let i = 0; i < MAX_PLAYERS; i++) {
+        if (!state.players.some(p => p.slot === i)) return i;
+      }
+      return -1;
+    }
+
+    async function hostRoom(attempt = 0) {
+      sfx.unlock(); sfx.click();
+      cleanupNet();
+      state.mode = 'host';
+      state.phase = 'LOBBY';
+      state.myName = sanitizeName(document.getElementById('nicknameInput').value, 'Host');
+      state.roomCode = generateRoomCode();
+
+      ui.lobby.classList.add('hidden');
+      ui.room.classList.remove('hidden'); ui.room.classList.add('flex');
+      document.getElementById('hostInviteBox').classList.remove('hidden');
+      document.getElementById('guestConnectingBox').classList.add('hidden');
+      document.getElementById('lobbyPlayersBox').classList.remove('hidden');
+      document.getElementById('roomErrorBox').classList.add('hidden');
+      document.getElementById('btnRetryRoom').classList.add('hidden');
+      document.getElementById('roomStatusDot').className = 'w-2 h-2 rounded-full bg-[#6f8a75] animate-pulse';
+      document.getElementById('roomStatusText').textContent = 'BAĞLANILIYOR';
+      document.getElementById('roomTitle').textContent = `Oda: ${state.roomCode}`;
+      document.getElementById('roomSubtitle').textContent = 'Sinyal sunucusuna bağlanılıyor...';
+      document.getElementById('roomCodeBox').textContent = state.roomCode;
+      document.getElementById('inviteLinkInput').value = buildInviteUrl(state.roomCode);
+
+      try { await ensurePeerJS(); } catch (e) {
+        showRoomError('Bağlantı modülü (PeerJS) yüklenemedi. İnternetinizi veya VPN/reklam engelleyiciyi kontrol edin.', e.message);
+        return;
+      }
+
+      const fullId = PEER_PREFIX + state.roomCode;
+      state.myId = fullId;
+      state.players = [{ id: fullId, slot: 0, name: state.myName, char: state.myChar, isBot: false, score: 0, x: 0, z: 0, angle: 0, locked: false }];
+      renderLobbySlots();
+
+      serverState = 'bağlanıyor'; updateDiag();
+      addLog(`Host başlatılıyor: ${fullId}`);
+      peer = new window.Peer(fullId, ICE_CONFIG);
+
+      peer.on('open', (id) => {
+        serverState = 'Hazır'; updateDiag();
+        document.getElementById('roomStatusText').textContent = 'OYUNCU BEKLENİYOR';
+        document.getElementById('roomSubtitle').textContent = 'En az 2, en fazla 4 kişiyle oynanır.';
+        addLog(`Host hazır: ${id}`);
+      });
+
+      peer.on('connection', (incoming) => {
+        const gid = incoming.peer;
+        attachIceMonitor(incoming);
+
+        incoming.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'HELLO') {
+            if (state.phase !== 'LOBBY') {
+              sendTo(incoming, { type: 'ROOM_FULL', reason: 'Maç zaten başlamış.' });
+              return;
+            }
+            if (!state.players.some(p => p.id === gid)) {
+              const slot = getFreeSlot();
+              if (slot === -1) {
+                sendTo(incoming, { type: 'ROOM_FULL', reason: 'Oda dolu (Maksimum 4 oyuncu).' });
+                return;
+              }
+              hostConns.set(gid, incoming);
+              state.players.push({
+                id: gid, slot,
+                name: sanitizeName(msg.name, `Oyuncu ${slot + 1}`),
+                char: CHAR_IDS.includes(msg.char) ? msg.char : 'palamut',
+                isBot: false, score: 0, x: 0, z: 0, angle: 0, locked: false
+              });
+              addLog(`Oyuncu katıldı: ${gid} (Slot ${slot + 1})`);
+            }
+            const meEntry = state.players.find(p => p.id === gid);
+            sendTo(incoming, { type: 'WELCOME', roomCode: state.roomCode, yourId: gid, yourSlot: meEntry.slot, players: state.players });
+            broadcast({ type: 'LOBBY_UPDATE', players: state.players });
+            renderLobbySlots();
+          } else if (msg.type === 'CHAR_UPDATE') {
+            const p = state.players.find(pl => pl.id === gid);
+            if (p && CHAR_IDS.includes(msg.char)) {
+              p.char = msg.char;
+              broadcast({ type: 'LOBBY_UPDATE', players: state.players });
+              renderLobbySlots();
+            }
+          } else if (msg.type === 'PLAYER_INPUT') {
+            const p = state.players.find(pl => pl.id === gid);
+            if (p && state.phase === 'STEALTH') {
+              p.x = msg.x; p.z = msg.z; p.angle = msg.angle; p.locked = !!msg.locked;
+            }
+          } else if (msg.type === 'FINAL_STATE') {
+            const p = state.players.find(pl => pl.id === gid);
+            if (p) { p.x = msg.x; p.z = msg.z; p.angle = msg.angle; p.locked = true; p._finalOk = true; }
+          } else if (msg.type === 'PING') {
+            sendTo(incoming, { type: 'PONG', t: msg.t });
+          }
+        });
+
+        incoming.on('close', () => {
+          hostConns.delete(gid);
+          const idx = state.players.findIndex(p => p.id === gid);
+          if (idx !== -1) {
+            const left = state.players[idx];
+            state.players.splice(idx, 1);
+            addLog(`Oyuncu ayrıldı: ${left.name}`);
+            if (state.phase === 'LOBBY') {
+              broadcast({ type: 'LOBBY_UPDATE', players: state.players });
+              renderLobbySlots();
+            } else {
+              broadcast({ type: 'PLAYER_LEFT', leftId: gid, leftName: left.name, players: state.players });
+              handleMidGameLeave(left.name);
+            }
+          }
+        });
+      });
+
+      peer.on('error', (err) => {
+        const codeErr = err.type || err.message || 'unknown';
+        addLog(`Host hatası: ${codeErr}`);
+        if (codeErr === 'unavailable-id' && attempt < 3) { hostRoom(attempt + 1); return; }
+        serverState = 'Hata'; updateDiag();
+        showRoomError('Sinyal sunucusuna ulaşılamadı. VPN/reklam engelleyiciyi kapatıp tekrar deneyin.', codeErr);
+      });
+    }
+
+    async function joinRoom(rawCode) {
+      const code = sanitizeCode(rawCode);
+      if (code.length < 3) return;
+      sfx.unlock(); sfx.click();
+      cleanupNet();
+      state.mode = 'guest';
+      state.phase = 'LOBBY';
+      state.myName = sanitizeName(document.getElementById('nicknameInput').value, 'Oyuncu');
+      state.roomCode = code;
+      state.lastJoinCode = code;
+
+      ui.lobby.classList.add('hidden');
+      ui.room.classList.remove('hidden'); ui.room.classList.add('flex');
+      document.getElementById('hostInviteBox').classList.add('hidden');
+      document.getElementById('guestConnectingBox').classList.remove('hidden');
+      document.getElementById('lobbyPlayersBox').classList.add('hidden');
+      document.getElementById('btnStartOnlineMatch').classList.add('hidden');
+      document.getElementById('guestSpinner').classList.remove('hidden');
+      document.getElementById('roomErrorBox').classList.add('hidden');
+      document.getElementById('btnRetryRoom').classList.add('hidden');
+      document.getElementById('roomStatusDot').className = 'w-2 h-2 rounded-full bg-[#6f8a75] animate-pulse';
+      document.getElementById('roomStatusText').textContent = 'BAĞLANILIYOR';
+      document.getElementById('roomTitle').textContent = `Oda: ${code}`;
+      document.getElementById('roomSubtitle').textContent = 'Odaya bağlanılıyor...';
+      document.getElementById('guestStageText').textContent = 'PeerJS yükleniyor...';
+
+      try { await ensurePeerJS(); } catch (e) {
+        showRoomError('Bağlantı modülü (PeerJS) yüklenemedi.', e.message);
+        return;
+      }
+
+      joinTimeout = setTimeout(() => {
+        showRoomError('14 saniye içinde bağlantı kurulamadı. VPN/reklam engelleyiciyi kapatıp veya telefon internetiyle tekrar deneyin.', 'timeout-14s');
+      }, 14000);
+
+      const guestId = `${PEER_PREFIX}${code}-g-${randomShortId()}`;
+      state.myId = guestId;
+      serverState = 'bağlanıyor'; updateDiag();
+      peer = new window.Peer(guestId, ICE_CONFIG);
+
+      peer.on('open', (myId) => {
+        serverState = 'Hazır'; updateDiag();
+        addLog(`Guest açıldı (${myId}). Oda ${code} aranıyor...`);
+        document.getElementById('guestStageText').textContent = `Odaya bağlanılıyor (${code})...`;
+        guestConn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
+        attachIceMonitor(guestConn);
+
+        const startHello = () => {
+          document.getElementById('guestStageText').textContent = 'El sıkışma bekleniyor...';
+          const sendHello = () => sendTo(guestConn, { type: 'HELLO', name: state.myName, char: state.myChar });
+          sendHello();
+          if (helloInterval) clearInterval(helloInterval);
+          helloInterval = setInterval(sendHello, 900);
+        };
+
+        guestConn.on('open', () => { addLog('Guest veri kanalı açıldı.'); startHello(); });
+        guestConn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'ROOM_FULL') {
+            clearTimers();
+            showRoomError(msg.reason || 'Oda dolu (Maksimum 4 oyuncu).', 'room-full');
+          } else if (msg.type === 'WELCOME') {
+            clearTimers();
+            state.players = msg.players || [];
+            document.getElementById('guestConnectingBox').classList.add('hidden');
+            document.getElementById('lobbyPlayersBox').classList.remove('hidden');
+            document.getElementById('roomStatusDot').className = 'w-2 h-2 rounded-full bg-[#6f8a75]';
+            document.getElementById('roomStatusText').textContent = 'BAĞLANDI!';
+            document.getElementById('roomSubtitle').textContent = 'Host maçı başlattığında otomatik başlayacak.';
+            renderLobbySlots();
+          } else if (msg.type === 'LOBBY_UPDATE') {
+            state.players = msg.players || [];
+            renderLobbySlots();
+          } else if (msg.type === 'START_MATCH') {
+            state.players = msg.players || state.players;
+            startMatchLocal(false);
+          } else if (msg.type === 'ROUND_START') {
+            state.players = msg.players || state.players;
+            beginRound(msg.roundId, msg.shrinkIdx, msg.isShrink, msg.bannerText);
+          } else if (msg.type === 'STATE_SYNC') {
+            state.lockedCount = msg.lockedCount || 0;
+            state.totalCount = msg.totalCount || state.players.length;
+            updateHud();
+          } else if (msg.type === 'REQ_FINAL') {
+            const me = getMe();
+            if (me) sendTo(guestConn, { type: 'FINAL_STATE', x: me.x, z: me.z, angle: me.angle });
+          } else if (msg.type === 'REVEAL') {
+            beginRevealPhase(msg.players);
+          } else if (msg.type === 'FIRE_RESULT') {
+            state.fireData = msg.fireData;
+            beginFirePhase();
+          } else if (msg.type === 'PLAYER_LEFT') {
+            state.players = msg.players || state.players;
+            handleMidGameLeave(msg.leftName || 'Bir oyuncu');
+          } else if (msg.type === 'MATCH_RESET') {
+            state.players = msg.players || state.players;
+            startMatchLocal(false);
+          }
+        });
+        guestConn.on('close', () => {
+          if (state.phase !== 'LOBBY') showNotice('Bağlantı Koptu', 'Host ile bağlantı koptu.', returnToLobby);
+        });
+        if (guestConn.open) startHello();
+      });
+
+      peer.on('error', (err) => {
+        const codeErr = err.type || err.message || 'unknown';
+        serverState = 'Hata'; updateDiag();
+        if (codeErr === 'peer-unavailable') {
+          showRoomError(`Oda bulunamadı (${code}). Host sekmesinin açık olduğundan ve kodun doğru olduğundan emin olun.`, codeErr);
+        } else {
+          showRoomError('Sinyal sunucusuna ulaşılamadı. VPN/reklam engelleyiciyi kapatıp tekrar deneyin.', codeErr);
+        }
+      });
+    }
+
+    function showNotice(title, msg, onOk) {
+      document.getElementById('noticeTitle').textContent = title;
+      document.getElementById('noticeText').textContent = msg;
+      ui.notice.classList.remove('hidden'); ui.notice.classList.add('flex');
+      document.getElementById('btnNoticeOk').onclick = () => {
+        ui.notice.classList.add('hidden'); ui.notice.classList.remove('flex');
+        if (onOk) onOk();
       };
     }
 
+    function handleMidGameLeave(name) {
+      if (state.players.length < MIN_PLAYERS) {
+        state.phase = 'LOBBY';
+        clearTimers();
+        ui.hud.classList.add('hidden'); ui.hint.classList.add('hidden');
+        ui.room.classList.remove('hidden'); ui.room.classList.add('flex');
+        renderLobbySlots();
+        showNotice('Yetersiz Oyuncu', `${name} ayrıldı. Yetersiz oyuncu — lobiye dönüldü.`);
+      } else {
+        spawnAllFigs();
+        updateHud();
+        showBanner(`${name} ayrıldı`, `${state.players.length} oyuncu ile devam!`, 1400);
+      }
+    }
+
     /* =========================================================================
-       8. INPUT (WASD + OK TUŞLARI + MOUSE NİŞAN + SOL TIK KİLİT)
+       10. MAÇ & TUR AKIŞI (2–4 OYUNCU, KARŞILIKLI VURUŞ İPTALİ, UZATMA)
        ========================================================================= */
-    const keys = {};
-    const mouseNDC = new THREE.Vector2(0, 0);
+    function startMatchLocal(isAuthoritative = true) {
+      state.roundId = 1;
+      state.shrinkIdx = 0;
+      state.arenaSize = ARENA_STAGES[0];
+      state.targetArenaSize = ARENA_STAGES[0];
+      state.players.forEach(p => { p.score = 0; p.locked = false; });
+      updateArenaMeshes(ARENA_STAGES[0]);
+      applyFittedCameraInstant(ARENA_STAGES[0]);
+      if (previewFig) previewFig.root.visible = false;
+      spawnAllFigs();
+
+      ui.lobby.classList.add('hidden');
+      ui.room.classList.add('hidden'); ui.room.classList.remove('flex');
+      ui.gameOver.classList.add('hidden'); ui.gameOver.classList.remove('flex');
+      ui.menuIcon.classList.remove('hidden');
+
+      if (isAuthoritative) {
+        const spawns = getSymmetricSpawns(state.players.length, ARENA_STAGES[0]);
+        state.players.forEach((p, i) => { p.x = spawns[i].x; p.z = spawns[i].z; p.angle = spawns[i].angle; });
+        if (state.mode === 'host') {
+          broadcast({ type: 'ROUND_START', roundId: 1, shrinkIdx: 0, isShrink: false, players: state.players });
+        }
+        beginRound(1, 0, false);
+      }
+    }
+
+    function beginRound(roundId, shrinkIdx, isShrink, customBanner = '') {
+      state.roundId = roundId;
+      state.shrinkIdx = shrinkIdx;
+      state.targetArenaSize = ARENA_STAGES[shrinkIdx];
+      if (!isShrink) {
+        state.arenaSize = state.targetArenaSize;
+        updateArenaMeshes(state.arenaSize);
+        applyFittedCameraInstant(state.targetArenaSize);
+      } else {
+        sfx.shrink();
+        const f = computeFittedCamera(state.targetArenaSize);
+        fittedCamPos.copy(f.pos);
+        fittedCamTarget.copy(f.target);
+      }
+
+      state.players.forEach(p => { p.locked = false; p._finalOk = false; });
+      state.lockedCount = 0;
+      state.totalCount = state.players.length;
+      state.fireData = null;
+
+      activeFigs.forEach((fig, pid) => {
+        fig.hitAnim = 0; fig.bodyGroup.rotation.set(0, 0, 0);
+        fig.root.visible = (pid === state.myId); // SADECE kendi karakterin görünür
+      });
+      aimLines.forEach(l => l.grp.visible = false);
+      bullets.forEach(b => b.visible = false);
+      ui.lbTop.classList.remove('active'); ui.lbBot.classList.remove('active'); ui.vignette.classList.remove('active');
+      ui.hud.classList.remove('hidden'); ui.hint.classList.remove('hidden');
+      updateHud(); updateLockChip();
+
+      state.phase = 'STEALTH'; state.timer = STEALTH_TIME; state.lastSec = 10;
+
+      if (inputInterval) clearInterval(inputInterval);
+      if (state.mode === 'guest') {
+        inputInterval = setInterval(() => {
+          const me = getMe();
+          if (me && state.phase === 'STEALTH') {
+            sendTo(guestConn, { type: 'PLAYER_INPUT', x: me.x, z: me.z, angle: me.angle, locked: me.locked });
+          }
+        }, 45);
+      } else if (state.mode === 'host') {
+        inputInterval = setInterval(() => {
+          if (state.phase === 'STEALTH') {
+            const lc = state.players.filter(p => p.locked).length;
+            state.lockedCount = lc; updateHud();
+            broadcast({ type: 'STATE_SYNC', lockedCount: lc, totalCount: state.players.length });
+          }
+        }, 120);
+      }
+
+      const title = customBanner || (isShrink ? `ALAN KÜÇÜLDÜ: ${state.targetArenaSize}m` : `Tur ${roundId}`);
+      showBanner(title, isShrink ? 'Aynı şekilde devam!' : '10 sn gizlen ve nişan al!', 1300);
+    }
+
+    // Host veya Bot modunda mermi çarpışma ve karşılıklı vuruş iptal hesabı
+    function resolveRoundShots() {
+      const size = state.targetArenaSize;
+      const half = size / 2;
+      const shots = [];
+
+      state.players.forEach(shooter => {
+        const wallHit = raySquare(shooter.x, shooter.z, shooter.angle, half);
+        let bestT = wallHit.t;
+        let hitTargetId = null;
+
+        state.players.forEach(target => {
+          if (target.id === shooter.id) return;
+          const tHit = rayCircle(shooter.x, shooter.z, shooter.angle, target.x, target.z, HIT_RADIUS);
+          if (tHit !== null && tHit < bestT) {
+            bestT = tHit;
+            hitTargetId = target.id;
+          }
+        });
+
+        shots.push({
+          shooterId: shooter.id,
+          slot: shooter.slot,
+          sx: shooter.x, sz: shooter.z, angle: shooter.angle,
+          ex: shooter.x + Math.sin(shooter.angle) * bestT,
+          ez: shooter.z + Math.cos(shooter.angle) * bestT,
+          dur: bestT / BULLET_SPEED,
+          hitTargetId
+        });
+      });
+
+      // Karşılıklı vuruş çiftlerini (A->B && B->A) bul ve iptal et
+      const cancelledPairs = [];
+      const cancelledShooters = new Set();
+      shots.forEach(sA => {
+        if (!sA.hitTargetId) return;
+        const sB = shots.find(x => x.shooterId === sA.hitTargetId && x.hitTargetId === sA.shooterId);
+        if (sB && !cancelledShooters.has(sA.shooterId)) {
+          cancelledShooters.add(sA.shooterId);
+          cancelledShooters.add(sB.shooterId);
+          const pA = state.players.find(p => p.id === sA.shooterId);
+          const pB = state.players.find(p => p.id === sB.shooterId);
+          cancelledPairs.push(`${pA.name} ↔ ${pB.name}`);
+        }
+      });
+
+      const validHits = shots.filter(s => s.hitTargetId && !cancelledShooters.has(s.shooterId));
+      const anyHit = shots.some(s => s.hitTargetId);
+      const scoresDelta = {};
+      validHits.forEach(s => {
+        const p = state.players.find(pl => pl.id === s.shooterId);
+        if (p) { p.score += 1; scoresDelta[p.id] = (scoresDelta[p.id] || 0) + 1; }
+      });
+
+      let outcome = 'miss'; // 'miss' | 'cancel' | 'hit'
+      let nextShrink = state.shrinkIdx;
+      if (!anyHit) {
+        outcome = 'miss';
+        nextShrink = Math.min(ARENA_STAGES.length - 1, state.shrinkIdx + 1);
+      } else if (validHits.length === 0) {
+        outcome = 'cancel'; // Tüm vuruşlar karşılıklı iptal oldu -> alan sabit
+      } else {
+        outcome = 'hit';
+        nextShrink = 0; // Puan verildi -> alan 22m'e sıfırlanır
+      }
+
+      const summaryParts = [];
+      validHits.forEach(s => {
+        const pA = state.players.find(p => p.id === s.shooterId);
+        const pB = state.players.find(p => p.id === s.hitTargetId);
+        summaryParts.push(`${pA.name} → ${pB.name} (+1)`);
+      });
+      cancelledPairs.forEach(pair => summaryParts.push(`${pair} (İptal)`));
+
+      return {
+        shots,
+        anyHit,
+        outcome,
+        nextShrink,
+        cancelledPairs,
+        summaryText: summaryParts.join(' · '),
+        scores: state.players.map(p => ({ id: p.id, score: p.score }))
+      };
+    }
+
+    function finishStealth() {
+      const me = getMe();
+      if (me) me.locked = true;
+      updateLockChip();
+      if (inputInterval) { clearInterval(inputInterval); inputInterval = null; }
+
+      if (state.mode === 'bot') {
+        // Botlar diğer oyunculardan birine nişan alır (kimi isabetli, kimi hafif sapmalı)
+        state.players.forEach(p => {
+          if (!p.isBot) return;
+          const others = state.players.filter(o => o.id !== p.id);
+          const tgt = others[Math.floor(Math.random() * others.length)];
+          const miss = Math.random() < 0.5;
+          const jitter = miss ? ((Math.random() < 0.5 ? 1 : -1) * (0.22 + Math.random() * 0.25)) : (Math.random() - 0.5) * 0.06;
+          p.angle = Math.atan2(tgt.x - p.x, tgt.z - p.z) + jitter;
+          p.locked = true;
+        });
+        state.fireData = resolveRoundShots();
+        beginRevealPhase(state.players);
+      } else if (state.mode === 'guest') {
+        if (me) sendTo(guestConn, { type: 'FINAL_STATE', x: me.x, z: me.z, angle: me.angle });
+        state.phase = 'STEALTH_WAIT';
+      } else if (state.mode === 'host') {
+        state.phase = 'STEALTH_WAIT';
+        broadcast({ type: 'REQ_FINAL' });
+        setTimeout(() => {
+          if (state.phase === 'STEALTH_WAIT') {
+            broadcast({ type: 'REVEAL', players: state.players });
+            beginRevealPhase(state.players);
+          }
+        }, 280);
+      }
+    }
+
+    function beginRevealPhase(playersSnap) {
+      if (playersSnap && playersSnap.length) {
+        playersSnap.forEach(sp => {
+          const p = state.players.find(x => x.id === sp.id);
+          if (p) { p.x = sp.x; p.z = sp.z; p.angle = sp.angle; p.locked = true; }
+        });
+      }
+      state.phase = 'REVEAL'; state.timer = REVEAL_TIME; state.lastSec = 3;
+
+      activeFigs.forEach((fig, pid) => {
+        if (!fig.root.visible) {
+          fig.root.visible = true; fig.popTimer = 0.45;
+          const p = state.players.find(x => x.id === pid);
+          if (p) burst(p.x, 0.45, p.z, 0xe8dcc6, 10, 3.2);
+        }
+      });
+      ui.hint.classList.add('hidden');
+      sfx.reveal();
+      showBanner('AÇILIŞ!', 'Hareket ve nişan kilitli', 1200);
+    }
+
+    function triggerFireAuthoritative() {
+      if (state.mode === 'host') {
+        state.fireData = resolveRoundShots();
+        broadcast({ type: 'FIRE_RESULT', fireData: state.fireData });
+      }
+      beginFirePhase();
+    }
+
+    function beginFirePhase() {
+      state.phase = 'FIRE'; state.shotElapsed = 0; state.hitstop = 0; state.impactDone = false;
+      state.killcam = !!(state.fireData && state.fireData.anyHit);
+      aimLines.forEach(l => l.grp.visible = false);
+      bullets.forEach(b => b.visible = false);
+
+      state.fireData.shots.forEach(s => {
+        const b = bullets[s.slot % 4];
+        b.visible = true;
+        b.position.set(s.sx, MUZZLE_Y, s.sz);
+        b.rotation.y = s.angle;
+        const f = activeFigs.get(s.shooterId);
+        if (f) f.recoil = 1;
+        burst(s.sx + Math.sin(s.angle) * 0.8, MUZZLE_Y, s.sz + Math.cos(s.angle) * 0.8, 0xf2e8d5, 7, 3);
+      });
+      sfx.fire();
+      if (state.killcam) {
+        sfx.slowWhoosh();
+        ui.lbTop.classList.add('active'); ui.lbBot.classList.add('active'); ui.vignette.classList.add('active');
+      }
+    }
+
+    function beginOutcome() {
+      const fd = state.fireData;
+      if (fd && fd.scores) {
+        fd.scores.forEach(sc => {
+          const p = state.players.find(pl => pl.id === sc.id);
+          if (p) p.score = sc.score;
+        });
+      }
+      state.phase = 'OUTCOME'; state.timer = 2.1;
+      ui.lbTop.classList.remove('active'); ui.lbBot.classList.remove('active'); ui.vignette.classList.remove('active');
+      updateHud();
+
+      if (fd.outcome === 'miss') {
+        showBanner(`ALAN KÜÇÜLDÜ: ${ARENA_STAGES[fd.nextShrink]}m`, 'Tüm mermiler ıskaladı', 1900);
+      } else if (fd.outcome === 'cancel') {
+        showBanner('TUR İPTAL', fd.summaryText || 'Karşılıklı vuruş — alan aynı', 1900);
+      } else {
+        showBanner('İSABET!', fd.summaryText || 'Alan sıfırlanıyor', 2000);
+      }
+    }
+
+    function afterOutcome() {
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      const topScore = sorted[0].score;
+      const leaders = sorted.filter(p => p.score === topScore);
+      const isOvertime = topScore >= WIN_SCORE && leaders.length > 1;
+      const isMatchWon = topScore >= WIN_SCORE && leaders.length === 1;
+
+      if (isMatchWon) {
+        state.phase = 'GAME_OVER';
+        const winner = leaders[0];
+        const iWon = winner.id === state.myId;
+        if (iWon) sfx.win(); else sfx.lose();
+        document.getElementById('winnerTitle').textContent = iWon ? 'KAZANDIN!' : `${winner.name} KAZANDI!`;
+        document.getElementById('winnerSub').textContent = `${topScore} puanla şampiyon`;
+        document.getElementById('podiumList').innerHTML = sorted.map((p, idx) => {
+          const col = SLOT_COLORS[p.slot % 4];
+          return `
+            <div class="bg-white/85 border border-[#d8cbb4] rounded-xl px-3 py-2 flex items-center gap-2.5">
+              <span class="font-mono-num text-sm font-extrabold text-[#7a6957] w-5">${idx + 1}.</span>
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${col.css}"></span>
+              <span class="text-xs font-extrabold text-[#2e2924] flex-1 truncate">${p.name}${p.id === state.myId ? ' (SEN)' : ''}</span>
+              <span class="font-mono-num text-sm font-extrabold text-[#2e2924]">${p.score}</span>
+            </div>
+          `;
+        }).join('');
+        ui.gameOver.classList.remove('hidden'); ui.gameOver.classList.add('flex');
+        return;
+      }
+
+      if (state.mode === 'guest') return; // Host bir sonraki turu gönderecek
+
+      const fd = state.fireData;
+      const nextRound = state.roundId + 1;
+      const isShrink = !isOvertime && fd.outcome === 'miss';
+      const nextShrinkIdx = isOvertime ? 0 : fd.nextShrink;
+      const nextSize = ARENA_STAGES[nextShrinkIdx];
+
+      if (isShrink) {
+        const lim = Math.max(1.2, nextSize / 2 - PLAYER_RADIUS - 0.35);
+        state.players.forEach(p => {
+          p.x = clamp(p.x, -lim, lim);
+          p.z = clamp(p.z, -lim, lim);
+        });
+      } else {
+        const spawns = getSymmetricSpawns(state.players.length, nextSize);
+        state.players.forEach((p, i) => { p.x = spawns[i].x; p.z = spawns[i].z; p.angle = spawns[i].angle; });
+      }
+
+      const bannerText = isOvertime ? 'UZATMA!' : '';
+      if (state.mode === 'host') {
+        broadcast({ type: 'ROUND_START', roundId: nextRound, shrinkIdx: nextShrinkIdx, isShrink, bannerText, players: state.players });
+      }
+      beginRound(nextRound, nextShrinkIdx, isShrink, bannerText);
+    }
+
+    /* =========================================================================
+       11. GİRDİLER
+       ========================================================================= */
+    const keys = {}, mouseNDC = new THREE.Vector2(0, 0);
     const raycaster = new THREE.Raycaster();
-    const aimPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -MUZZLE_Y);
-    const aimHit = new THREE.Vector3();
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -MUZZLE_Y);
+    const hitPt = new THREE.Vector3();
 
     window.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      keys[k] = true;
-      if (state.phase === 'STEALTH' && ['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+      const k = e.key.toLowerCase(); keys[k] = true;
+      if (state.phase === 'STEALTH' && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
       sfx.unlock();
     });
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
@@ -1095,418 +2043,51 @@
     });
     canvas.addEventListener('mousedown', (e) => {
       sfx.unlock();
-      if (state.phase !== 'STEALTH') return;
-      if (e.button === 0) {
-        state.aimLocked = !state.aimLocked;
-        sfx.lock(state.aimLocked);
-        updateLockChip();
+      if (state.phase === 'STEALTH' && e.button === 0) {
+        const me = getMe();
+        if (me) {
+          me.locked = !me.locked;
+          sfx.lock(me.locked);
+          updateLockChip();
+          if (state.mode === 'bot') { state.lockedCount = state.players.filter(p => p.locked).length; updateHud(); }
+        }
       }
     });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     /* =========================================================================
-       9. PEERJS ONLİNE (HOST-AUTHORITATIVE, ZERO STEALTH LEAK)
-       ========================================================================= */
-    let peer = null, conn = null, roomCode = '';
-    function genRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let s = ''; for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
-      return s;
-    }
-    function closeNet() {
-      if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-    }
-    function sendNet(obj) { if (conn && conn.open) { try { conn.send(obj); } catch (e) {} } }
-    function newPeer(id) {
-      return new Peer(id, {
-        debug: 0,
-        config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
-      });
-    }
-
-    function hostOnlineRoom() {
-      sfx.unlock(); sfx.click(); closeNet();
-      state.mode = 'host';
-      state.myName = document.getElementById('playerNameInput').value.trim() || 'SEN';
-      roomCode = genRoomCode();
-      ui.lobby.classList.add('hidden');
-      ui.room.classList.remove('hidden'); ui.room.classList.add('flex');
-      document.getElementById('hostRoomBox').classList.remove('hidden');
-      document.getElementById('guestWaitBox').classList.add('hidden');
-      document.getElementById('roomErrorText').classList.add('hidden');
-      document.getElementById('roomCodeText').textContent = roomCode;
-      document.getElementById('inviteLinkInput').value = `${location.origin}${location.pathname}?room=${roomCode}`;
-      document.getElementById('opponentInfoBox').textContent = 'Rakip bekleniyor...';
-      const startBtn = document.getElementById('btnStartOnlineMatch');
-      startBtn.disabled = true; startBtn.classList.add('opacity-45', 'cursor-not-allowed');
-
-      if (typeof Peer === 'undefined') {
-        const err = document.getElementById('roomErrorText');
-        err.textContent = 'PeerJS yüklenemedi. İnternet bağlantısını kontrol edin.';
-        err.classList.remove('hidden'); return;
-      }
-
-      peer = newPeer(`golgeduello3d-${roomCode}`);
-      peer.on('open', () => {
-        document.getElementById('roomStatusPill').lastElementChild.textContent = 'RAKİP BEKLENİYOR';
-      });
-      peer.on('connection', (c) => {
-        if (conn) { c.close(); return; }
-        conn = c;
-        conn.on('open', () => {
-          document.getElementById('roomStatusPill').lastElementChild.textContent = 'RAKİP BAĞLANDI';
-          sendNet({ type: 'hello', char: state.myChar, name: state.myName });
-        });
-        conn.on('data', (msg) => {
-          if (!msg || typeof msg !== 'object') return;
-          if (msg.type === 'hello') {
-            state.opChar = msg.char || 'palamut';
-            state.opName = msg.name || 'RAKİP';
-            document.getElementById('opponentInfoBox').textContent = `${state.opName} (${CHAR_PALETTES[state.opChar].name}) hazır!`;
-            startBtn.disabled = false; startBtn.classList.remove('opacity-45', 'cursor-not-allowed');
-          } else if (msg.type === 'lock' && state.phase === 'STEALTH') {
-            state.guestLockedPayload = msg;
-            tryResolveOnlineReveal();
-          }
-        });
-        conn.on('close', () => {
-          if (state.mode === 'host') showDisconnect('Rakip odadan ayrıldı.');
-        });
-      });
-      peer.on('error', () => {
-        const err = document.getElementById('roomErrorText');
-        err.textContent = 'Oda bağlantısında sorun oluştu. Tekrar deneyin.';
-        err.classList.remove('hidden');
-      });
-    }
-
-    function joinOnlineRoom(raw) {
-      const code = (raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (code.length < 3) return;
-      sfx.unlock(); sfx.click(); closeNet();
-      state.mode = 'guest';
-      state.myName = document.getElementById('playerNameInput').value.trim() || 'SEN';
-      roomCode = code;
-      ui.lobby.classList.add('hidden');
-      ui.room.classList.remove('hidden'); ui.room.classList.add('flex');
-      document.getElementById('hostRoomBox').classList.add('hidden');
-      document.getElementById('guestWaitBox').classList.remove('hidden');
-      document.getElementById('roomErrorText').classList.add('hidden');
-      document.getElementById('roomTitle').textContent = `Oda: ${code}`;
-
-      if (typeof Peer === 'undefined') {
-        const err = document.getElementById('roomErrorText');
-        err.textContent = 'PeerJS yüklenemedi.'; err.classList.remove('hidden'); return;
-      }
-
-      peer = newPeer(undefined);
-      peer.on('open', () => {
-        conn = peer.connect(`golgeduello3d-${code}`, { reliable: true });
-        conn.on('open', () => {
-          document.getElementById('guestWaitText').textContent = 'Bağlanıldı! Host maçı başlatacak...';
-          sendNet({ type: 'hello', char: state.myChar, name: state.myName });
-        });
-        conn.on('data', (msg) => {
-          if (!msg || typeof msg !== 'object') return;
-          if (msg.type === 'hello') {
-            state.opChar = msg.char || 'takla';
-            state.opName = msg.name || 'HOST';
-          } else if (msg.type === 'startRound') {
-            ui.room.classList.add('hidden'); ui.room.classList.remove('flex');
-            ui.gameOver.classList.add('hidden'); ui.gameOver.classList.remove('flex');
-            if (!meFig || msg.resetMatch) spawnMatchFigurines();
-            beginRound(msg.roundId, msg.shrinkIdx, msg.scores, msg.spawns, msg.isShrink);
-          } else if (msg.type === 'reveal') {
-            beginRevealPhase(msg);
-          }
-        });
-        conn.on('close', () => {
-          if (state.mode === 'guest') showDisconnect('Host ile bağlantı koptu.');
-        });
-      });
-      peer.on('error', () => {
-        document.getElementById('guestWaitBox').classList.add('hidden');
-        const err = document.getElementById('roomErrorText');
-        err.textContent = 'Oda bulunamadı. Kodu veya linki kontrol edin.';
-        err.classList.remove('hidden');
-      });
-    }
-
-    function showDisconnect(msg) {
-      ui.hud.classList.add('hidden'); ui.stealthHint.classList.add('hidden');
-      ui.room.classList.add('hidden'); ui.room.classList.remove('flex');
-      ui.gameOver.classList.add('hidden'); ui.gameOver.classList.remove('flex');
-      ui.lbTop.classList.remove('active'); ui.lbBot.classList.remove('active');
-      document.getElementById('noticeText').textContent = msg;
-      ui.notice.classList.remove('hidden'); ui.notice.classList.add('flex');
-    }
-
-    /* =========================================================================
-       10. MAÇ & TUR AKIŞI
-       ========================================================================= */
-    function startMatch() {
-      state.scores = { p1: 0, p2: 0 };
-      state.shrinkIdx = 0;
-      state.roundId = 1;
-      state.arenaSize = SHRINK_STEPS[0];
-      state.targetArenaSize = SHRINK_STEPS[0];
-      if (previewFig) previewFig.root.visible = false;
-      spawnMatchFigurines();
-      ui.lobby.classList.add('hidden');
-      ui.room.classList.add('hidden'); ui.room.classList.remove('flex');
-      ui.gameOver.classList.add('hidden'); ui.gameOver.classList.remove('flex');
-
-      const spawns = oppositeSpawns(SHRINK_STEPS[0]);
-      if (state.mode === 'host') {
-        sendNet({ type: 'startRound', roundId: 1, shrinkIdx: 0, scores: state.scores, spawns, isShrink: false, resetMatch: true });
-      }
-      beginRound(1, 0, state.scores, spawns, false);
-    }
-
-    function beginRound(roundId, shrinkIdx, scores, spawns, isShrink) {
-      state.roundId = roundId;
-      state.shrinkIdx = shrinkIdx;
-      state.scores = { ...scores };
-      state.targetArenaSize = SHRINK_STEPS[shrinkIdx];
-      if (!isShrink) state.arenaSize = state.targetArenaSize;
-      else sfx.wallRumble();
-
-      const isGuest = state.mode === 'guest';
-      state.me = isGuest ? { ...spawns.p2 } : { ...spawns.p1 };
-      state.op = isGuest ? { ...spawns.p1 } : { ...spawns.p2 };
-      state.aimLocked = false;
-      state.guestLockedPayload = null;
-      state.hostLockedPayload = null;
-      state.fireData = null;
-
-      meFig.hitAnim = 0; opFig.hitAnim = 0;
-      meFig.bodyGroup.rotation.set(0, 0, 0); opFig.bodyGroup.rotation.set(0, 0, 0);
-      meFig.root.visible = true;
-      meFig.stealthRing.visible = true;
-      opFig.root.visible = false; // Rakip 10 sn boyunca tamamen gizli!
-      myAimLine.grp.visible = true;
-      opAimLine.grp.visible = false;
-      dart1.visible = false; dart2.visible = false;
-      ui.lbTop.classList.remove('active'); ui.lbBot.classList.remove('active');
-
-      ui.hud.classList.remove('hidden');
-      ui.stealthHint.classList.remove('hidden');
-      updateHud(); updateLockChip();
-
-      state.phase = 'ROUND_INTRO';
-      state.timer = 1.1;
-      showBanner(isShrink ? 'ALAN DARALIYOR!' : `TUR ${roundId}`, isShrink ? `${state.targetArenaSize}m × ${state.targetArenaSize}m` : 'GİZLİ KONUMLANMAYA HAZIRLAN', 1100);
-    }
-
-    function finishStealthAndLock() {
-      state.aimLocked = true; updateLockChip();
-      if (state.mode === 'bot') {
-        const miss = Math.random() < 0.55;
-        const aimAngle = Math.atan2(state.me.x - state.op.x, state.me.z - state.op.z) + (miss ? (Math.random() < 0.5 ? 0.24 : -0.24) : (Math.random() - 0.5) * 0.05);
-        state.op.angle = aimAngle;
-        const payload = buildRevealPayload(state.me, state.op);
-        beginRevealPhase(payload);
-      } else if (state.mode === 'guest') {
-        sendNet({ type: 'lock', roundId: state.roundId, x: state.me.x, z: state.me.z, angle: state.me.angle, char: state.myChar });
-        state.timer = 0;
-      } else if (state.mode === 'host') {
-        state.hostLockedPayload = { x: state.me.x, z: state.me.z, angle: state.me.angle };
-        tryResolveOnlineReveal();
-        setTimeout(() => {
-          if (state.phase === 'STEALTH' && state.hostLockedPayload && !state.guestLockedPayload) {
-            state.guestLockedPayload = { x: state.op.x, z: state.op.z, angle: state.op.angle };
-            tryResolveOnlineReveal();
-          }
-        }, 1500);
-      }
-    }
-
-    function tryResolveOnlineReveal() {
-      if (!state.hostLockedPayload || !state.guestLockedPayload) return;
-      const p1 = state.hostLockedPayload;
-      const p2 = state.guestLockedPayload;
-      const payload = buildRevealPayload(p1, p2);
-      sendNet({ type: 'reveal', ...payload });
-      beginRevealPhase(payload);
-    }
-
-    function computeShot(shooter, target, size) {
-      const w = raySquare(shooter.x, shooter.z, shooter.angle, size / 2);
-      const h = rayCircle(shooter.x, shooter.z, shooter.angle, target.x, target.z, HIT_RADIUS);
-      const hit = h !== null && h <= w.t;
-      const dist = hit ? h : w.t;
-      return {
-        sx: shooter.x, sz: shooter.z, angle: shooter.angle,
-        ex: shooter.x + Math.sin(shooter.angle) * dist,
-        ez: shooter.z + Math.cos(shooter.angle) * dist,
-        dur: dist / BULLET_SPEED, hit
-      };
-    }
-
-    function buildRevealPayload(p1, p2) {
-      const s1 = computeShot(p1, p2, state.targetArenaSize);
-      const s2 = computeShot(p2, p1, state.targetArenaSize);
-      const scores = { ...state.scores };
-      let nextShrink = state.shrinkIdx;
-      let outcome = 'double_miss';
-      if (s1.hit && s2.hit) {
-        outcome = 'double_hit';
-      } else if (s1.hit) {
-        outcome = 'p1_hit'; scores.p1++; nextShrink = 0;
-      } else if (s2.hit) {
-        outcome = 'p2_hit'; scores.p2++; nextShrink = 0;
-      } else {
-        outcome = 'double_miss';
-        nextShrink = Math.min(SHRINK_STEPS.length - 1, state.shrinkIdx + 1);
-      }
-      return { roundId: state.roundId, arenaSize: state.targetArenaSize, scores, p1, p2, s1, s2, outcome, nextShrink };
-    }
-
-    function beginRevealPhase(data) {
-      const isGuest = state.mode === 'guest';
-      state.me = isGuest ? { ...data.p2 } : { ...data.p1 };
-      state.op = isGuest ? { ...data.p1 } : { ...data.p2 };
-      state.fireData = data;
-      state.phase = 'REVEAL';
-      state.timer = REVEAL_TIME;
-      state.lastSec = 3;
-
-      meFig.stealthRing.visible = false;
-      opFig.root.visible = true;
-      opFig.popTimer = 0.45;
-      spawnDustBurst(state.op.x, 0.45, state.op.z, 0xe8dcc6, 12, 3.8);
-      myAimLine.grp.visible = true;
-      opAimLine.grp.visible = true;
-      ui.stealthHint.classList.add('hidden');
-      sfx.revealPop();
-      showBanner('AÇILDI — ATEŞE HAZIR!', 'HAREKET VE NİŞAN KİLİTLİ', 1300);
-    }
-
-    function beginFirePhase() {
-      state.phase = 'FIRE';
-      state.shotElapsed = 0;
-      state.hitstop = 0;
-      state.impactDone = false;
-      state.killcam = state.fireData.s1.hit || state.fireData.s2.hit;
-      myAimLine.grp.visible = false;
-      opAimLine.grp.visible = false;
-      dart1.visible = true; dart2.visible = true;
-      meFig.recoil = 1; opFig.recoil = 1;
-      sfx.firePop();
-      if (state.killcam) {
-        sfx.slowDrop();
-        ui.lbTop.classList.add('active'); ui.lbBot.classList.add('active');
-      }
-      spawnDustBurst(state.me.x + Math.sin(state.me.angle) * 0.8, MUZZLE_Y, state.me.z + Math.cos(state.me.angle) * 0.8, 0xf2e8d5, 8, 3.2);
-      spawnDustBurst(state.op.x + Math.sin(state.op.angle) * 0.8, MUZZLE_Y, state.op.z + Math.cos(state.op.angle) * 0.8, 0xf2e8d5, 8, 3.2);
-    }
-
-    function beginOutcomePhase() {
-      const d = state.fireData;
-      state.scores = { ...d.scores };
-      state.phase = 'OUTCOME';
-      state.timer = 2.15;
-      ui.lbTop.classList.remove('active'); ui.lbBot.classList.remove('active');
-      updateHud();
-
-      const isGuest = state.mode === 'guest';
-      if (d.outcome === 'double_hit') {
-        showBanner('ÇİFTE VURUŞ — TUR İPTAL!', 'ALAN BOYUTU AYNI', 2000);
-      } else if (d.outcome === 'double_miss') {
-        showBanner('İKİSİ DE ISKALADI — ALAN KÜÇÜLÜYOR!', `YENİ BOYUT: ${SHRINK_STEPS[d.nextShrink]}m`, 2000);
-      } else {
-        const iWon = (d.outcome === 'p1_hit' && !isGuest) || (d.outcome === 'p2_hit' && isGuest);
-        showBanner(iWon ? 'SEN VURDUN!' : 'RAKİP VURDU!', '+1 PUAN', 2000);
-      }
-    }
-
-    function nextAfterOutcome() {
-      if (state.scores.p1 >= WIN_SCORE || state.scores.p2 >= WIN_SCORE) {
-        state.phase = 'GAME_OVER';
-        const isGuest = state.mode === 'guest';
-        const mySc = isGuest ? state.scores.p2 : state.scores.p1;
-        const opSc = isGuest ? state.scores.p1 : state.scores.p2;
-        const iWon = mySc >= WIN_SCORE;
-        if (iWon) sfx.winTriad(); else sfx.loseTriad();
-        document.getElementById('winnerTitle').textContent = iWon ? 'KAZANDIN!' : 'KAYBETTİN!';
-        document.getElementById('finalMeScore').textContent = mySc;
-        document.getElementById('finalOpScore').textContent = opSc;
-        ui.gameOver.classList.remove('hidden'); ui.gameOver.classList.add('flex');
-        return;
-      }
-
-      if (state.mode === 'guest') return;
-      const d = state.fireData;
-      const nextRound = state.roundId + 1;
-      const isShrink = d.outcome === 'double_miss';
-      const nextSize = SHRINK_STEPS[d.nextShrink];
-      let spawns;
-      if (isShrink) {
-        const lim = nextSize / 2 - PLAYER_RADIUS - 0.35;
-        spawns = {
-          p1: { x: clamp(d.p1.x, -lim, lim), z: clamp(d.p1.z, -lim, lim), angle: d.p1.angle },
-          p2: { x: clamp(d.p2.x, -lim, lim), z: clamp(d.p2.z, -lim, lim), angle: d.p2.angle }
-        };
-      } else {
-        spawns = oppositeSpawns(nextSize);
-      }
-      if (state.mode === 'host') {
-        sendNet({ type: 'startRound', roundId: nextRound, shrinkIdx: d.nextShrink, scores: state.scores, spawns, isShrink, resetMatch: false });
-      }
-      beginRound(nextRound, d.nextShrink, state.scores, spawns, isShrink);
-    }
-
-    /* =========================================================================
-       11. ANA ANİMASYON DÖNGÜSÜ
+       12. ANİMASYON DÖNGÜSÜ
        ========================================================================= */
     const clock = new THREE.Clock();
-    const camPosT = new THREE.Vector3(0, 14, 16);
-    const camLookT = new THREE.Vector3(0, 0.8, 0);
-    const camLookCur = new THREE.Vector3(0, 0.8, 0);
+    const camPosT = new THREE.Vector3(0, 26, 20), camLookT = new THREE.Vector3(0, 0, 1.5), camLookCur = new THREE.Vector3(0, 0, 1.5);
 
-    function animateFigurine(fig, data, moving, dt, t, victory = false) {
-      fig.root.position.set(data.x, 0, data.z);
-      fig.root.rotation.y = data.angle;
-
-      // Pop-in squash & stretch
+    function animFig(fig, p, moving, dt, t, victory = false) {
+      fig.root.position.set(p.x, 0, p.z);
+      fig.root.rotation.y = p.angle;
       if (fig.popTimer > 0) {
         fig.popTimer = Math.max(0, fig.popTimer - dt);
-        const k = 1 - fig.popTimer / 0.45;
-        const s = 1 + Math.sin(k * Math.PI) * 0.22;
+        const s = 1 + Math.sin((1 - fig.popTimer / 0.45) * Math.PI) * 0.22;
         fig.bodyGroup.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
-      } else {
-        fig.bodyGroup.scale.set(1, 1, 1);
-      }
+      } else fig.bodyGroup.scale.set(1, 1, 1);
 
-      // Recoil
       fig.recoil = Math.max(0, fig.recoil - dt * 6);
       fig.weaponArm.position.z = 0.12 - fig.recoil * 0.18;
 
       if (fig.hitAnim > 0) {
         fig.hitAnim = Math.min(1, fig.hitAnim + dt * 3.0);
         fig.bodyGroup.rotation.x = -Math.sin(fig.hitAnim * Math.PI * 0.5) * 1.1;
-        fig.bodyGroup.position.y = Math.sin(fig.hitAnim * Math.PI) * 0.4;
+        fig.bodyGroup.position.y = Math.sin(fig.hitAnim * Math.PI) * 0.42;
         return;
       }
-
-      if (victory) {
-        fig.bodyGroup.position.y = Math.abs(Math.sin(t * 7)) * 0.55;
-        return;
-      }
-
+      if (victory) { fig.bodyGroup.position.y = Math.abs(Math.sin(t * 7)) * 0.52; return; }
       if (moving) {
         fig.walkPhase += dt * 13;
         const sw = Math.sin(fig.walkPhase);
-        fig.leftFoot.rotation.x = sw * 0.6;
-        fig.rightFoot.rotation.x = -sw * 0.6;
+        fig.leftFoot.rotation.x = sw * 0.6; fig.rightFoot.rotation.x = -sw * 0.6;
         fig.bodyGroup.position.y = Math.abs(sw) * 0.1;
-        if (fig.secondaryPivot) fig.secondaryPivot.rotation.z = sw * 0.22;
       } else {
-        fig.leftFoot.rotation.x *= 0.8;
-        fig.rightFoot.rotation.x *= 0.8;
+        fig.leftFoot.rotation.x *= 0.8; fig.rightFoot.rotation.x *= 0.8;
         fig.bodyGroup.position.y = Math.sin(t * 2.4) * 0.03;
-        if (fig.secondaryPivot) fig.secondaryPivot.rotation.z = Math.sin(t * 2.0) * 0.08;
       }
     }
 
@@ -1515,255 +2096,274 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // Duvarları yumuşak daralt
       state.arenaSize = lerp(state.arenaSize, state.targetArenaSize, Math.min(1, dt * 4.2));
       updateArenaMeshes(state.arenaSize);
 
-      // Parçacıklar
       for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.life -= dt;
-        p.vy -= 9 * dt;
-        p.mesh.position.x += p.vx * dt;
-        p.mesh.position.y += p.vy * dt;
-        p.mesh.position.z += p.vz * dt;
-        const s = Math.max(0.01, p.life / p.max);
-        p.mesh.scale.setScalar(s);
+        const p = particles[i]; p.life -= dt; p.vy -= 9 * dt;
+        p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+        p.mesh.scale.setScalar(Math.max(0.01, p.life / p.max));
         if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
       }
 
       if (state.phase === 'LOBBY') {
-        if (previewFig) {
-          previewFig.root.visible = true;
-          previewFig.root.rotation.y = t * 0.5;
-          previewFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04;
-        }
-        camPosT.set(Math.sin(t * 0.2) * 5.8 + 1.8, 3.6, Math.cos(t * 0.2) * 5.8 + 0.8);
+        if (previewFig) { previewFig.root.visible = true; previewFig.root.rotation.y = t * 0.5; previewFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04; }
+        camPosT.set(Math.sin(t * 0.2) * 5.8 + 1.8, 3.8, Math.cos(t * 0.2) * 5.8 + 0.8);
         camLookT.set(-0.9, 1.0, 0);
-        camera.fov = lerp(camera.fov, 38, dt * 4);
-        camera.updateProjectionMatrix();
-      } else if (state.phase === 'ROUND_INTRO') {
-        state.timer -= dt;
-        animateFigurine(meFig, state.me, false, dt, t);
-        animateFigurine(opFig, state.op, false, dt, t);
-        const z = clamp(state.arenaSize * 0.96, 11.5, 23);
-        camPosT.set(0, z * 0.92, z * 0.72);
-        camLookT.set(0, 0.2, 0);
-        if (state.timer <= 0) { state.phase = 'STEALTH'; state.timer = STEALTH_TIME; state.lastSec = 10; }
-      } else if (state.phase === 'STEALTH') {
-        state.timer = Math.max(0, state.timer - dt);
-        const sec = Math.ceil(state.timer);
-        if (sec < state.lastSec && sec >= 1) { state.lastSec = sec; sfx.tick(sec <= 3); }
-
-        document.getElementById('hudPhaseBadge').textContent = 'GİZLİSİN — KONUMLAN';
-        document.getElementById('hudPhaseBadge').style.color = state.timer <= 3 ? '#c8523b' : '#3c6e50';
+        camera.fov = lerp(camera.fov, 38, dt * 4); camera.updateProjectionMatrix();
+      } else if (state.phase === 'STEALTH' || state.phase === 'STEALTH_WAIT') {
+        if (state.phase === 'STEALTH') {
+          state.timer = Math.max(0, state.timer - dt);
+          const sec = Math.ceil(state.timer);
+          if (sec < state.lastSec && sec >= 1) { state.lastSec = sec; sfx.tick(sec <= 3); }
+        }
+        document.getElementById('hudPhaseText').textContent = 'GİZLİSİN — KONUMLAN';
+        document.getElementById('hudPhaseText').style.color = state.timer <= 3 ? '#c45742' : '#526b57';
         document.getElementById('hudTimer').textContent = state.timer.toFixed(1);
         document.getElementById('hudTimerBar').style.width = `${(state.timer / STEALTH_TIME) * 100}%`;
-        document.getElementById('hudTimerBar').style.backgroundColor = state.timer <= 3 ? '#c8523b' : '#3c6e50';
+        document.getElementById('hudTimerBar').style.backgroundColor = state.timer <= 3 ? '#c45742' : '#6f8a75';
 
-        const lim = state.arenaSize / 2 - PLAYER_RADIUS - 0.1;
-        let mx = 0, mz = 0;
-        if (keys['w'] || keys['arrowup']) mz -= 1;
-        if (keys['s'] || keys['arrowdown']) mz += 1;
-        if (keys['a'] || keys['arrowleft']) mx -= 1;
-        if (keys['d'] || keys['arrowright']) mx += 1;
+        const lim = state.arenaSize / 2 - PLAYER_RADIUS - 0.12;
+        const me = getMe();
         let moving = false;
-        if (mx || mz) {
-          const l = Math.hypot(mx, mz);
-          state.me.x = clamp(state.me.x + (mx / l) * MOVE_SPEED * dt, -lim, lim);
-          state.me.z = clamp(state.me.z + (mz / l) * MOVE_SPEED * dt, -lim, lim);
-          moving = true;
-        }
-        if (!state.aimLocked) {
-          raycaster.setFromCamera(mouseNDC, camera);
-          if (raycaster.ray.intersectPlane(aimPlane, aimHit)) {
-            state.me.angle = Math.atan2(aimHit.x - state.me.x, aimHit.z - state.me.z);
+        if (me && state.phase === 'STEALTH') {
+          let mx = 0, mz = 0;
+          if (keys['w'] || keys['arrowup']) mz -= 1;
+          if (keys['s'] || keys['arrowdown']) mz += 1;
+          if (keys['a'] || keys['arrowleft']) mx -= 1;
+          if (keys['d'] || keys['arrowright']) mx += 1;
+          if (mx || mz) {
+            const l = Math.hypot(mx, mz);
+            me.x = clamp(me.x + (mx / l) * MOVE_SPEED * dt, -lim, lim);
+            me.z = clamp(me.z + (mz / l) * MOVE_SPEED * dt, -lim, lim);
+            moving = true;
           }
-        }
-        updateAimLineVis(myAimLine, state.me.x, state.me.z, state.me.angle, state.arenaSize, state.aimLocked, 0xc8523b);
-
-        if (state.mode === 'bot') {
-          state.botTarget.t -= dt;
-          if (state.botTarget.t <= 0) {
-            state.botTarget = { x: (Math.random() - 0.5) * 2 * lim * 0.8, z: (Math.random() - 0.5) * 2 * lim * 0.8, t: 1.0 + Math.random() };
+          if (!me.locked) {
+            raycaster.setFromCamera(mouseNDC, camera);
+            if (raycaster.ray.intersectPlane(floorPlane, hitPt)) {
+              me.angle = Math.atan2(hitPt.x - me.x, hitPt.z - me.z);
+            }
           }
-          const dx = state.botTarget.x - state.op.x, dz = state.botTarget.z - state.op.z, dl = Math.hypot(dx, dz);
-          if (dl > 0.2) {
-            state.op.x = clamp(state.op.x + (dx / dl) * MOVE_SPEED * 0.72 * dt, -lim, lim);
-            state.op.z = clamp(state.op.z + (dz / dl) * MOVE_SPEED * 0.72 * dt, -lim, lim);
-          }
+          const myLine = aimLines[me.slot % 4];
+          myLine.grp.visible = true;
+          updateAimLineVis(myLine, me.x, me.z, me.angle, state.arenaSize, me.locked, SLOT_COLORS[me.slot % 4].hex);
+          const myFig = activeFigs.get(me.id);
+          if (myFig) animFig(myFig, me, moving, dt, t);
         }
 
-        animateFigurine(meFig, state.me, moving, dt, t);
-        const z = clamp(state.arenaSize * 0.96, 11.5, 23);
-        camPosT.set(0, z * 0.92, z * 0.72);
-        camLookT.set(0, 0.2, 0);
-        camera.fov = lerp(camera.fov, 42, dt * 4); camera.updateProjectionMatrix();
+        if (state.mode === 'bot' && state.phase === 'STEALTH') {
+          state.players.forEach(p => {
+            if (!p.isBot) return;
+            let bt = state.botTargets[p.id];
+            if (!bt || bt.t <= 0) {
+              bt = { x: (Math.random() - 0.5) * 2 * lim * 0.8, z: (Math.random() - 0.5) * 2 * lim * 0.8, t: 1.0 + Math.random() };
+              state.botTargets[p.id] = bt;
+            }
+            bt.t -= dt;
+            const dx = bt.x - p.x, dz = bt.z - p.z, dl = Math.hypot(dx, dz);
+            if (dl > 0.25) {
+              p.x = clamp(p.x + (dx / dl) * MOVE_SPEED * 0.72 * dt, -lim, lim);
+              p.z = clamp(p.z + (dz / dl) * MOVE_SPEED * 0.72 * dt, -lim, lim);
+            }
+          });
+        }
 
-        if (state.timer <= 0) finishStealthAndLock();
+        camPosT.copy(fittedCamPos); camLookT.copy(fittedCamTarget);
+        camera.fov = lerp(camera.fov, 38, dt * 4); camera.updateProjectionMatrix();
+        if (state.phase === 'STEALTH' && state.timer <= 0) finishStealth();
       } else if (state.phase === 'REVEAL') {
         state.timer = Math.max(0, state.timer - dt);
         const sec = Math.ceil(state.timer);
         if (sec < state.lastSec && sec >= 1) { state.lastSec = sec; sfx.tick(true); }
-        document.getElementById('hudPhaseBadge').textContent = 'AÇILDI — ATEŞE HAZIR!';
-        document.getElementById('hudPhaseBadge').style.color = '#b97b19';
+        document.getElementById('hudPhaseText').textContent = 'AÇILIŞ!';
+        document.getElementById('hudPhaseText').style.color = '#946210';
         document.getElementById('hudTimer').textContent = state.timer.toFixed(1);
         document.getElementById('hudTimerBar').style.width = `${(state.timer / REVEAL_TIME) * 100}%`;
-        document.getElementById('hudTimerBar').style.backgroundColor = '#d4942e';
+        document.getElementById('hudTimerBar').style.backgroundColor = '#c48823';
 
-        updateAimLineVis(myAimLine, state.me.x, state.me.z, state.me.angle, state.arenaSize, true, 0xc8523b);
-        updateAimLineVis(opAimLine, state.op.x, state.op.z, state.op.angle, state.arenaSize, true, 0x2f4d85);
-        animateFigurine(meFig, state.me, false, dt, t);
-        animateFigurine(opFig, state.op, false, dt, t);
-
-        const midX = (state.me.x + state.op.x) / 2, midZ = (state.me.z + state.op.z) / 2;
-        const dist = clamp(Math.hypot(state.me.x - state.op.x, state.me.z - state.op.z) * 1.15 + 6, 11, 21);
-        camPosT.set(midX, dist * 0.72, midZ + dist * 0.72);
-        camLookT.set(midX, 0.9, midZ);
-
-        if (state.timer <= 0) beginFirePhase();
-      } else if (state.phase === 'FIRE') {
-        const s1 = state.fireData.s1, s2 = state.fireData.s2;
-        const hitT = Math.min(s1.hit ? s1.dur : Infinity, s2.hit ? s2.dur : Infinity);
-        const endT = state.killcam ? hitT : Math.max(s1.dur, s2.dur);
+        state.players.forEach(p => {
+          const l = aimLines[p.slot % 4];
+          l.grp.visible = true;
+          updateAimLineVis(l, p.x, p.z, p.angle, state.arenaSize, true, SLOT_COLORS[p.slot % 4].hex);
+          const f = activeFigs.get(p.id);
+          if (f) animFig(f, p, false, dt, t);
+        });
+        camPosT.copy(fittedCamPos); camLookT.copy(fittedCamTarget);
+        if (state.timer <= 0 && state.mode !== 'guest') triggerFireAuthoritative();
+      } else if (state.phase === 'FIRE' && state.fireData) {
+        const shots = state.fireData.shots;
+        const hitShots = shots.filter(s => s.hitTargetId);
+        const minHitDur = hitShots.length ? Math.min(...hitShots.map(s => s.dur)) : Infinity;
+        const endT = state.killcam ? minHitDur : Math.max(...shots.map(s => s.dur));
 
         if (state.hitstop > 0) state.hitstop -= dt;
-        else state.shotElapsed += dt * ((state.killcam && !state.impactDone) ? 0.16 : 1.0);
+        else state.shotElapsed += dt * ((state.killcam && !state.impactDone) ? 0.18 : 1.0);
 
-        const t1 = clamp(state.shotElapsed / Math.max(0.001, s1.dur), 0, 1);
-        const t2 = clamp(state.shotElapsed / Math.max(0.001, s2.dur), 0, 1);
-        const x1 = lerp(s1.sx, s1.ex, t1), z1 = lerp(s1.sz, s1.ez, t1);
-        const x2 = lerp(s2.sx, s2.ex, t2), z2 = lerp(s2.sz, s2.ez, t2);
-        dart1.position.set(x1, MUZZLE_Y, z1); dart1.rotation.y = s1.angle;
-        dart2.position.set(x2, MUZZLE_Y, z2); dart2.rotation.y = s2.angle;
+        shots.forEach(s => {
+          const b = bullets[s.slot % 4];
+          const tt = clamp(state.shotElapsed / Math.max(0.001, s.dur), 0, 1);
+          b.position.set(lerp(s.sx, s.ex, tt), MUZZLE_Y, lerp(s.sz, s.ez, tt));
+          b.rotation.y = s.angle;
+        });
 
-        if (state.killcam && !state.impactDone) {
-          const w = s1.hit ? s1 : s2;
+        if (state.killcam && !state.impactDone && hitShots.length) {
+          const w = hitShots[0];
           const wt = clamp(state.shotElapsed / Math.max(0.001, w.dur), 0, 1);
           const wx = lerp(w.sx, w.ex, wt), wz = lerp(w.sz, w.ez, wt);
           const dx = Math.sin(w.angle), dz = Math.cos(w.angle);
-          camPosT.set(wx - dx * 2.8 - dz * 2.2, MUZZLE_Y + 0.9, wz - dz * 2.8 + dx * 2.2);
-          camLookT.set(wx + dx * 2, MUZZLE_Y, wz + dz * 2);
-          camera.fov = lerp(camera.fov, 36, dt * 8); camera.updateProjectionMatrix();
+          camPosT.set(wx - dx * 3.1 - dz * 2.4, MUZZLE_Y + 1.05, wz - dz * 3.1 + dx * 2.4);
+          camLookT.set(wx + dx * 1.8, MUZZLE_Y, wz + dz * 1.8);
+          camera.fov = lerp(camera.fov, 34, dt * 8); camera.updateProjectionMatrix();
         }
 
         if (!state.impactDone && state.shotElapsed >= endT) {
           state.impactDone = true;
-          dart1.visible = false; dart2.visible = false;
+          bullets.forEach(b => b.visible = false);
           if (state.killcam) {
-            state.hitstop = 0.11;
-            sfx.impactHit();
-            const isGuest = state.mode === 'guest';
-            if (s1.hit) {
-              (isGuest ? meFig : opFig).hitAnim = 0.01;
-              spawnDustBurst(s1.ex, MUZZLE_Y, s1.ez, 0xe0a43b, 22, 6);
-            }
-            if (s2.hit) {
-              (isGuest ? opFig : meFig).hitAnim = 0.01;
-              spawnDustBurst(s2.ex, MUZZLE_Y, s2.ez, 0xe0a43b, 22, 6);
-            }
+            state.hitstop = 0.12; sfx.hit();
+            hitShots.forEach(hs => {
+              const tf = activeFigs.get(hs.hitTargetId);
+              if (tf) tf.hitAnim = 0.01;
+              burst(hs.ex, MUZZLE_Y, hs.ez, 0xc48823, 20, 6);
+            });
           } else {
-            spawnDustBurst(s1.ex, MUZZLE_Y, s1.ez, 0xd8cbb4, 10, 4);
-            spawnDustBurst(s2.ex, MUZZLE_Y, s2.ez, 0xd8cbb4, 10, 4);
+            shots.forEach(s => burst(s.ex, MUZZLE_Y, s.ez, 0xd8cbb4, 8, 3.8));
           }
-          state.timer = 0.9;
+          state.timer = 0.95;
         }
-        animateFigurine(meFig, state.me, false, dt, t);
-        animateFigurine(opFig, state.op, false, dt, t);
-        if (state.impactDone) { state.timer -= dt; if (state.timer <= 0) beginOutcomePhase(); }
+        state.players.forEach(p => { const f = activeFigs.get(p.id); if (f) animFig(f, p, false, dt, t); });
+        if (state.impactDone) { state.timer -= dt; if (state.timer <= 0) beginOutcome(); }
       } else if (state.phase === 'OUTCOME') {
         state.timer -= dt;
-        animateFigurine(meFig, state.me, false, dt, t);
-        animateFigurine(opFig, state.op, false, dt, t);
-        const z = clamp(state.arenaSize * 0.96, 11.5, 23);
-        camPosT.set(0, z * 0.92, z * 0.72);
-        camLookT.set(0, 0.2, 0);
-        camera.fov = lerp(camera.fov, 42, dt * 4); camera.updateProjectionMatrix();
-        if (state.timer <= 0) nextAfterOutcome();
+        state.players.forEach(p => { const f = activeFigs.get(p.id); if (f) animFig(f, p, false, dt, t); });
+        camPosT.copy(fittedCamPos); camLookT.copy(fittedCamTarget);
+        camera.fov = lerp(camera.fov, 38, dt * 5); camera.updateProjectionMatrix();
+        if (state.timer <= 0) afterOutcome();
       } else if (state.phase === 'GAME_OVER') {
-        const isGuest = state.mode === 'guest';
-        const iWon = (isGuest ? state.scores.p2 : state.scores.p1) >= WIN_SCORE;
-        animateFigurine(meFig, state.me, false, dt, t, iWon);
-        animateFigurine(opFig, state.op, false, dt, t, !iWon);
-        const wPos = iWon ? state.me : state.op;
-        camPosT.set(wPos.x + Math.sin(t * 0.6) * 6.5, 3.8, wPos.z + Math.cos(t * 0.6) * 6.5);
-        camLookT.set(wPos.x, 1.0, wPos.z);
+        const sorted = [...state.players].sort((a, b) => b.score - a.score);
+        const wp = sorted[0];
+        state.players.forEach(p => { const f = activeFigs.get(p.id); if (f) animFig(f, p, false, dt, t, p.id === wp.id); });
+        camPosT.set(wp.x + Math.sin(t * 0.6) * 6.5, 4.0, wp.z + Math.cos(t * 0.6) * 6.5);
+        camLookT.set(wp.x, 1.0, wp.z);
       }
 
-      const lerpSpd = (state.phase === 'FIRE' && state.killcam && !state.impactDone) ? 10 : 5;
-      camera.position.lerp(camPosT, Math.min(1, dt * lerpSpd));
-      camLookCur.lerp(camLookT, Math.min(1, dt * lerpSpd));
+      const spd = (state.phase === 'FIRE' && state.killcam && !state.impactDone) ? 10 : 5.5;
+      camera.position.lerp(camPosT, Math.min(1, dt * spd));
+      camLookCur.lerp(camLookT, Math.min(1, dt * spd));
       camera.lookAt(camLookCur);
       renderer.render(scene, camera);
     }
 
     /* =========================================================================
-       12. UI EVENT BAĞLANTILARI
+       13. UI OLAYLARI
        ========================================================================= */
-    document.querySelectorAll('.char-card').forEach(btn => {
+    function copyText(text, btn, defaultLabel) {
+      const done = () => { btn.textContent = 'Kopyalandı ✓'; setTimeout(() => { btn.textContent = defaultLabel; }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove(); done();
+        });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove(); done();
+      }
+    }
+
+    document.querySelectorAll('.char-pill').forEach(btn => {
       btn.addEventListener('click', () => {
         sfx.unlock(); sfx.click();
         state.myChar = btn.dataset.char;
-        document.querySelectorAll('.char-card').forEach(b => b.classList.toggle('active', b === btn));
-        rebuildPreviewFig();
+        document.querySelectorAll('.char-pill').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.lchar-pill').forEach(b => b.classList.toggle('active', b.dataset.lchar === state.myChar));
+        refreshPreview();
+      });
+    });
+
+    document.querySelectorAll('.lchar-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.unlock(); sfx.click();
+        state.myChar = btn.dataset.lchar;
+        document.querySelectorAll('.lchar-pill').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.char-pill').forEach(b => b.classList.toggle('active', b.dataset.char === state.myChar));
+        const me = getMe();
+        if (me) me.char = state.myChar;
+        if (state.mode === 'host') { broadcast({ type: 'LOBBY_UPDATE', players: state.players }); renderLobbySlots(); }
+        else if (state.mode === 'guest') { sendTo(guestConn, { type: 'CHAR_UPDATE', char: state.myChar }); }
+      });
+    });
+
+    document.querySelectorAll('[data-botcount]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.unlock(); sfx.click();
+        state.botCount = Number(btn.dataset.botcount);
+        document.querySelectorAll('[data-botcount]').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('btnPlayBot').textContent = `Botla Oyna (Test · ${state.botCount} Kişi)`;
       });
     });
 
     document.getElementById('btnPlayBot').addEventListener('click', () => {
-      sfx.unlock(); sfx.click(); closeNet();
+      sfx.unlock(); sfx.click(); cleanupNet();
       state.mode = 'bot';
-      state.myName = document.getElementById('playerNameInput').value.trim() || 'SEN';
-      state.opName = 'BOT';
-      state.opChar = state.myChar === 'takla' ? 'palamut' : 'takla';
-      startMatch();
+      state.myName = sanitizeName(document.getElementById('nicknameInput').value, 'SEN');
+      state.myId = 'local-0';
+      const unusedChars = CHAR_IDS.filter(c => c !== state.myChar);
+      state.players = [{ id: 'local-0', slot: 0, name: state.myName, char: state.myChar, isBot: false, score: 0, x: 0, z: 0, angle: 0, locked: false }];
+      for (let i = 1; i < state.botCount; i++) {
+        state.players.push({
+          id: `bot-${i}`, slot: i,
+          name: `Bot ${i}`,
+          char: unusedChars[(i - 1) % unusedChars.length],
+          isBot: true, score: 0, x: 0, z: 0, angle: 0, locked: false
+        });
+      }
+      startMatchLocal(true);
     });
 
-    document.getElementById('btnCreateRoom').addEventListener('click', hostOnlineRoom);
-    document.getElementById('btnStartOnlineMatch').addEventListener('click', () => { sfx.click(); startMatch(); });
-    document.getElementById('btnJoinRoom').addEventListener('click', () => joinOnlineRoom(document.getElementById('joinCodeInput').value));
-    document.getElementById('joinCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinOnlineRoom(e.target.value); });
-
-    document.getElementById('btnCopyLink').addEventListener('click', () => {
-      const input = document.getElementById('inviteLinkInput');
-      const done = () => {
-        const b = document.getElementById('btnCopyLink');
-        b.textContent = 'Kopyalandı!'; setTimeout(() => { b.textContent = 'Kopyala'; }, 1600);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done).catch(() => { input.select(); document.execCommand('copy'); done(); });
-      else { input.select(); document.execCommand('copy'); done(); }
+    document.getElementById('btnCreateRoom').addEventListener('click', () => hostRoom(0));
+    document.getElementById('btnStartOnlineMatch').addEventListener('click', () => {
+      if (state.players.length < MIN_PLAYERS) return;
+      sfx.click();
+      broadcast({ type: 'START_MATCH', players: state.players });
+      startMatchLocal(true);
     });
+    document.getElementById('btnJoinRoom').addEventListener('click', () => joinRoom(document.getElementById('joinCodeInput').value));
+    document.getElementById('joinCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(e.target.value); });
+    document.getElementById('btnRetryRoom').addEventListener('click', () => joinRoom(state.lastJoinCode));
+    document.getElementById('btnCopyLink').addEventListener('click', (e) => copyText(document.getElementById('inviteLinkInput').value, e.currentTarget, 'Kopyala'));
+    document.getElementById('btnCopyCode').addEventListener('click', (e) => copyText(state.roomCode, e.currentTarget, 'Kodu Kopyala'));
 
     function returnToLobby() {
-      sfx.click(); closeNet();
-      state.mode = 'lobby'; state.phase = 'LOBBY';
-      ui.hud.classList.add('hidden'); ui.stealthHint.classList.add('hidden');
+      sfx.click(); cleanupNet();
+      state.mode = 'lobby'; state.phase = 'LOBBY'; state.roomCode = '';
+      clearActiveFigs();
+      ui.hud.classList.add('hidden'); ui.hint.classList.add('hidden'); ui.menuIcon.classList.add('hidden');
       ui.room.classList.add('hidden'); ui.room.classList.remove('flex');
       ui.gameOver.classList.add('hidden'); ui.gameOver.classList.remove('flex');
       ui.notice.classList.add('hidden'); ui.notice.classList.remove('flex');
-      ui.lbTop.classList.remove('active'); ui.lbBot.classList.remove('active');
-      myAimLine.grp.visible = false; opAimLine.grp.visible = false;
-      dart1.visible = false; dart2.visible = false;
-      if (meFig) meFig.root.visible = false;
-      if (opFig) opFig.root.visible = false;
-      rebuildPreviewFig();
-      ui.lobby.classList.remove('hidden');
+      ui.lbTop.classList.remove('active'); ui.lbBot.classList.remove('active'); ui.vignette.classList.remove('active');
+      refreshPreview(); ui.lobby.classList.remove('hidden');
     }
 
+    document.getElementById('menuIconBtn').addEventListener('click', returnToLobby);
     document.getElementById('btnCancelRoom').addEventListener('click', returnToLobby);
     document.getElementById('btnBackToMenu').addEventListener('click', returnToLobby);
-    document.getElementById('btnNoticeOk').addEventListener('click', returnToLobby);
     document.getElementById('btnRematch').addEventListener('click', () => {
       sfx.click();
-      if (state.mode === 'guest') {
-        document.getElementById('rematchMsg').textContent = 'Host yeni maçı başlattığında otomatik başlar.';
-      } else {
-        startMatch();
+      if (state.mode === 'guest') document.getElementById('rematchMsg').textContent = 'Host yeni maçı başlattığında başlar.';
+      else {
+        if (state.mode === 'host') broadcast({ type: 'MATCH_RESET', players: state.players });
+        startMatchLocal(true);
       }
     });
 
+    const toggleLog = () => document.getElementById('logDrawer').classList.toggle('hidden');
+    document.getElementById('btnToggleLogLobby').addEventListener('click', toggleLog);
+    document.getElementById('btnToggleLogRoom').addEventListener('click', toggleLog);
+    document.getElementById('btnCloseLog').addEventListener('click', () => document.getElementById('logDrawer').classList.add('hidden'));
+
     document.getElementById('muteBtn').addEventListener('click', () => {
-      sfx.unlock();
-      const m = sfx.toggle();
+      sfx.unlock(); const m = sfx.toggle();
       document.getElementById('iconSoundOn').classList.toggle('hidden', m);
       document.getElementById('iconSoundOff').classList.toggle('hidden', !m);
     });
@@ -1772,12 +2372,21 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      const f = computeFittedCamera(state.targetArenaSize);
+      fittedCamPos.copy(f.pos);
+      fittedCamTarget.copy(f.target);
     });
 
     window.addEventListener('load', () => {
-      if (location.protocol === 'file:') document.getElementById('fileWarn').classList.remove('hidden');
-      const room = new URLSearchParams(location.search).get('room');
-      if (room && room.trim().length >= 3) joinOnlineRoom(room.trim());
+      applyFittedCameraInstant(ARENA_STAGES[0]);
+      ensurePeerJS().catch(() => {});
+      const q = new URLSearchParams(window.location.search).get('room');
+      const h = (window.location.hash || '').match(/room=([A-Za-z0-9]+)/i);
+      const autoCode = sanitizeCode(q || (h ? h[1] : ''));
+      if (autoCode.length >= 3) {
+        addLog(`URL üzerinden oda kodu algılandı: ${autoCode}`);
+        joinRoom(autoCode);
+      }
       loop();
     });
   </script>
