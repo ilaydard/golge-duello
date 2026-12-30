@@ -651,8 +651,8 @@
     const REVEAL_TIME = 2.5;
     const MOVE_SPEED = 7.4;
     const BULLET_SPEED = 36.0;
-    const PLAYER_RADIUS = 0.68;
-    const HIT_RADIUS = 0.80;
+    const PLAYER_RADIUS = 0.56;
+    const HIT_RADIUS = 0.62;
     const MUZZLE_Y = 0.82;
 
     const SLOT_COLORS = [
@@ -1322,6 +1322,18 @@
       const t1 = (-b - Math.sqrt(d)) / 2;
       return t1 >= 0 ? t1 : null;
     }
+function rayCircleThick(ox, oz, angle, cx, cz, r) {
+  const dx = Math.sin(angle), dz = Math.cos(angle);
+  const fx = cx - ox, fz = cz - oz;
+  const proj = fx * dx + fz * dz;
+  if (proj < 0) return null;
+  const perpSq = (fx * fx + fz * fz) - proj * proj;
+  const rEff = r + BULLET_HIT_PAD;
+  if (perpSq > rEff * rEff) return null;
+  const thc = Math.sqrt(Math.max(0, rEff * rEff - perpSq));
+  return Math.max(0, proj - thc);
+}
+
 
     function updateAimLineVis(line, ox, oz, angle, size, locked, baseHex) {
       const hit = raySquare(ox, oz, angle, size / 2);
@@ -1421,7 +1433,9 @@
     }
 
     function syncNameTags() {
-      const showTags = (state.phase === 'REVEAL' || state.phase === 'FIRE');
+         const me = getMe();
+    const showTags = (state.phase === 'REVEAL' || state.phase === 'FIRE' || Boolean(me && !me.alive));
+
       if (!showTags) {
         nameTagEls.forEach(el => { el.style.display = 'none'; });
         return;
@@ -2076,7 +2090,7 @@
 
         alivePlayers.forEach(target => {
           if (target.id === shooter.id) return;
-          const tHit = rayCircle(shooter.x, shooter.z, shooter.angle, target.x, target.z, HIT_RADIUS);
+          const tHit = rayCircleThick(shooter.x, shooter.z, shooter.angle, target.x, target.z, HIT_RADIUS);
           if (tHit !== null && tHit < bestT) {
             bestT = tHit;
             hitTargetId = target.id;
@@ -2479,7 +2493,22 @@
 
         camPosT.copy(fittedCamPos); camLookT.copy(fittedCamTarget);
         camera.fov = lerp(camera.fov, 38, dt * 4); camera.updateProjectionMatrix();
-        if (state.phase === 'STEALTH' && state.timer <= 0) finishStealth();
+        if (me && !me.alive) {
+          getAlivePlayers().forEach(p => {
+            const fig = activeFigs.get(p.id);
+            if (fig) {
+              fig.root.visible = true;
+              animFig(fig, p, false, dt, t);
+            }
+            const line = aimLines[p.slot % 4];
+            if (line) {
+              line.grp.visible = true;
+              updateAimLineVis(line, p.x, p.z, p.angle, state.arenaSize, p.locked, SLOT_COLORS[p.slot % 4].hex);
+            }
+          });
+        }
+        
+if (state.phase === 'STEALTH' && state.timer <= 0) finishStealth();
       } else if (state.phase === 'REVEAL') {
         state.timer = Math.max(0, state.timer - dt);
         const sec = Math.ceil(state.timer);
