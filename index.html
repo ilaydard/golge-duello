@@ -282,15 +282,12 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- 3D Karakter Üstü Nickname Etiketleri (Sadece Açılış & Ateş Anında Görünür) -->
   <div id="nameTagsLayer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
 
-  <!-- Killcam Sinematik Şeritleri & Vinyet -->
   <div id="lbTop" class="letterbox top"></div>
   <div id="lbBot" class="letterbox bottom"></div>
   <div id="killVignette" class="vignette"></div>
 
-  <!-- Sağ Üst Küçük İkon Butonları (Dark Mode + Ses + Menü) -->
   <div class="fixed top-2.5 right-2.5 sm:right-3 z-50 flex items-center gap-1.5">
     <button id="themeBtn" title="Karanlık / Aydınlık Mod" class="glass-card rounded-xl w-9 h-9 flex items-center justify-center text-[#2e2924] hover:bg-white/60 transition">
       <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -328,7 +325,6 @@
     </button>
   </div>
 
-  <!-- KOMPAKT ÜST OYUN HUD (2–4 Oyuncu Dinamik Dizilim) -->
   <div id="gameHud" class="fixed top-[10px] left-2 right-32 sm:left-3 sm:right-36 z-20 hidden pointer-events-none">
     <div class="max-w-[960px] mx-auto flex items-start justify-between gap-2">
       <div id="hudLeftGroup" class="flex flex-col sm:flex-row items-start sm:items-center gap-1.5 flex-wrap"></div>
@@ -372,7 +368,6 @@
     </div>
   </div>
 
-  <!-- İNCE ALT KONTROL İPUCU -->
   <div id="stealthHint" class="fixed bottom-[6px] left-1/2 -translate-x-1/2 z-20 hidden pointer-events-none">
     <div class="glass-card rounded-full px-3 h-[26px] flex items-center gap-2 text-[10px] font-semibold text-[#3f342a] whitespace-nowrap">
       <span>WASD: Hareket</span>
@@ -383,13 +378,11 @@
     </div>
   </div>
 
-  <!-- ORTA DUYURU BANNER'I -->
   <div id="centerBanner" class="fixed top-1/2 left-1/2 z-30 hidden pointer-events-none text-center px-6 py-3 glass-card rounded-2xl max-w-[92vw]">
     <div id="bannerTitle" class="text-lg sm:text-3xl font-extrabold tracking-tight text-[#2e2924]"></div>
     <div id="bannerSub" class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6e6052] mt-0.5"></div>
   </div>
 
-  <!-- ANA MENÜ -->
   <div id="lobbyOverlay" class="fixed inset-0 z-40 flex items-end sm:items-center justify-center sm:justify-start p-3 sm:p-6 pointer-events-none">
     <div class="glass-card rounded-3xl w-full max-w-[400px] p-5 pointer-events-auto max-h-[94vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
@@ -404,7 +397,6 @@
         </span>
       </div>
 
-      <!-- Kısa İsim -->
       <div class="mt-3.5">
         <label for="nicknameInput" class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1">
           Oyuncu Adı (İsteğe Bağlı)
@@ -413,7 +405,6 @@
           class="w-full bg-white/85 border border-[#d0c2aa] focus:border-[#2e2924] rounded-xl px-3 py-2 text-xs font-bold text-[#2e2924] placeholder-[#9c8c78] outline-none" />
       </div>
 
-      <!-- 4 El İşçiliği Karakter Seçici -->
       <div class="mt-3">
         <div class="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#7a6957] mb-1.5">Karakterini Seç</div>
         <div class="grid grid-cols-4 gap-1.5">
@@ -448,7 +439,6 @@
         </div>
       </div>
 
-      <!-- Bot Test Modu + Kişi Sayısı + Hedef Puan Seçici -->
       <div class="mt-3.5 pt-3 border-t border-[#e0d4c0] space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957]">Bot Maç Boyutu</span>
@@ -478,7 +468,6 @@
         </div>
       </div>
 
-      <!-- Oda Koduyla Katıl -->
       <div class="mt-3 pt-3 border-t border-[#ddd1bd]">
         <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1.5">Oda Koduyla Katıl</div>
         <div class="flex gap-2">
@@ -490,7 +479,6 @@
         </div>
       </div>
 
-      <!-- Alt Bağlantı Durumu -->
       <div class="mt-3 pt-2.5 border-t border-[#e4dac8] flex items-center justify-between text-[10px] font-semibold text-[#6e6052]">
         <span id="peerLibStatus">Bağlantı modülü yükleniyor...</span>
         <button id="btnToggleLogLobby" class="underline hover:text-[#2e2924]">Detay / Günlük</button>
@@ -498,7 +486,6 @@
     </div>
   </div>
 
-  <!-- ONLİNE LOBİ / ODA PANELİ -->
   <div id="roomOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#2e2924]/28">
     <div class="glass-card rounded-3xl w-full max-w-md p-5 text-center max-h-[94vh] overflow-y-auto">
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6f8a75]/18 text-[#6f8a75] text-[10px] font-extrabold uppercase tracking-[0.14em]">
@@ -509,7 +496,6 @@
       <h2 id="roomTitle" class="text-xl font-extrabold text-[#2e2924] mt-2">Oda: ----</h2>
       <p id="roomSubtitle" class="text-xs text-[#6e6052] mt-0.5">Sinyal sunucusuna bağlanılıyor...</p>
 
-      <!-- Host Kod & Davet Linki -->
       <div id="hostInviteBox" class="hidden mt-3 space-y-2">
         <div class="bg-white/85 border border-[#d8cbb4] rounded-2xl py-2.5 px-3 flex items-center justify-between gap-3">
           <div class="text-left">
@@ -524,13 +510,11 @@
         </div>
       </div>
 
-      <!-- Guest Bağlanma Göstergesi -->
       <div id="guestConnectingBox" class="hidden my-3 flex flex-col items-center gap-2">
         <div id="guestSpinner" class="w-8 h-8 border-4 border-[#c45742]/22 border-t-[#c45742] rounded-full animate-spin"></div>
         <div id="guestStageText" class="text-xs font-semibold text-[#4e4135]">Odaya bağlanılıyor...</div>
       </div>
 
-      <!-- 4 Slotlu Oyuncu Listesi + Nickname Güncelleme + Hedef Puan -->
       <div id="lobbyPlayersBox" class="hidden mt-3 text-left">
         <div class="mb-2.5 bg-white/65 border border-[#ddd1bd] rounded-2xl p-2">
           <label for="lobbyNickInput" class="block text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1">
@@ -549,7 +533,6 @@
         </div>
         <div id="lobbySlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
 
-        <!-- Lobi İçi Karakter Değiştirme -->
         <div class="mt-3 pt-2.5 border-t border-[#e0d4c0]">
           <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1.5 text-center">Karakter Değiştir</div>
           <div class="grid grid-cols-4 gap-1.5">
@@ -560,7 +543,6 @@
           </div>
         </div>
 
-        <!-- Host Hedef Puan Seçici (1, 2, 3, 4, 5) -->
         <div id="hostWinScoreBox" class="hidden mt-3 pt-2.5 border-t border-[#e0d4c0]">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957]">Maç Kaçta Bitsin?</span>
@@ -583,7 +565,6 @@
         </button>
       </div>
 
-      <!-- Hata Kutusu -->
       <div id="roomErrorBox" class="hidden mt-3 text-left text-xs font-semibold text-[#c45742] bg-[#c45742]/12 border border-[#c45742]/35 rounded-xl px-3 py-2.5 space-y-1">
         <div id="roomErrorMsg"></div>
         <div id="roomErrorRaw" class="font-mono-num text-[10px] opacity-80"></div>
@@ -601,7 +582,6 @@
     </div>
   </div>
 
-  <!-- GÜNLÜK ÇEKMECESİ -->
   <div id="logDrawer" class="fixed bottom-3 right-3 z-50 hidden w-[320px] max-w-[calc(100vw-1.5rem)] glass-card rounded-2xl p-3">
     <div class="flex items-center justify-between mb-1.5">
       <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#2e2924]">Bağlantı Günlüğü</span>
@@ -610,7 +590,6 @@
     <div id="logContent" class="log-box h-36 overflow-y-auto bg-[#171513] text-[#f0e9db] rounded-xl p-2 font-mono-num text-[10px] leading-relaxed select-text"></div>
   </div>
 
-  <!-- MAÇ SONU PODYUM / SIRALAMA MODALI -->
   <div id="gameOverOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#2e2924]/28">
     <div class="glass-card rounded-3xl w-full max-w-sm p-6 text-center">
       <div class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#7a6957]">MAÇ BİTTİ</div>
@@ -625,7 +604,6 @@
     </div>
   </div>
 
-  <!-- BAĞLANTI / BİLDİRİM MODALI -->
   <div id="noticeOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#2e2924]/35">
     <div class="glass-card rounded-3xl w-full max-w-xs p-5 text-center">
       <h3 id="noticeTitle" class="text-lg font-extrabold text-[#c45742]">Bilgi</h3>
@@ -711,7 +689,7 @@
     }
 
     /* =========================================================================
-       2. PEERJS 1.5.4 YÜKLEYİCİ (3 CDN YEDEKLİ)
+       2. PEERJS 1.5.4 YÜKLEYİCİ
        ========================================================================= */
     const PEER_CDNS = [
       'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
@@ -981,7 +959,6 @@
     }
     updateArenaMeshes(ARENA_STAGES[0]);
 
-    // DARK MODE TOGGLE (Arayüz + 3D Sahne)
     let isDarkMode = false;
     function applyTheme(dark) {
       isDarkMode = !!dark;
@@ -1313,28 +1290,17 @@
       return { x: ox + dx * t, z: oz + dz * t, t: isFinite(t) ? t : 0 };
     }
 
-    function rayCircle(ox, oz, angle, cx, cz, r) {
+    function rayCircleThick(ox, oz, angle, cx, cz, r) {
       const dx = Math.sin(angle), dz = Math.cos(angle);
-      const fx = ox - cx, fz = oz - cz;
-      const b = 2 * (fx * dx + fz * dz);
-      const c = fx * fx + fz * fz - r * r;
-      const d = b * b - 4 * c;
-      if (d < 0) return null;
-      const t1 = (-b - Math.sqrt(d)) / 2;
-      return t1 >= 0 ? t1 : null;
+      const fx = cx - ox, fz = cz - oz;
+      const proj = fx * dx + fz * dz;
+      if (proj < 0) return null;
+      const perpSq = (fx * fx + fz * fz) - proj * proj;
+      const rEff = r + BULLET_HIT_PAD;
+      if (perpSq > rEff * rEff) return null;
+      const thc = Math.sqrt(Math.max(0, rEff * rEff - perpSq));
+      return Math.max(0, proj - thc);
     }
-function rayCircleThick(ox, oz, angle, cx, cz, r) {
-  const dx = Math.sin(angle), dz = Math.cos(angle);
-  const fx = cx - ox, fz = cz - oz;
-  const proj = fx * dx + fz * dz;
-  if (proj < 0) return null;
-  const perpSq = (fx * fx + fz * fz) - proj * proj;
-  const rEff = r + BULLET_HIT_PAD;
-  if (perpSq > rEff * rEff) return null;
-  const thc = Math.sqrt(Math.max(0, rEff * rEff - perpSq));
-  return Math.max(0, proj - thc);
-}
-
 
     function updateAimLineVis(line, ox, oz, angle, size, locked, baseHex) {
       const hit = raySquare(ox, oz, angle, size / 2);
@@ -1424,6 +1390,7 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
       if (previewFig) scene.remove(previewFig.root);
       previewFig = buildFigurine(state.myChar, SLOT_COLORS[0].hex);
       previewFig.root.position.set(0, 0, 0);
+      previewFig.root.visible = (state.phase === 'LOBBY');
       scene.add(previewFig.root);
     }
     refreshPreview();
@@ -1434,20 +1401,21 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
     }
 
     function syncNameTags() {
-         const me = getMe();
-    const showTags = (state.phase === 'REVEAL' || state.phase === 'FIRE' || Boolean(me && !me.alive));
-
+      const me = getMe();
+      const showTags = (state.phase === 'REVEAL' || state.phase === 'FIRE' || (state.phase === 'STEALTH' && Boolean(me && !me.alive)));
       if (!showTags) {
         nameTagEls.forEach(el => { el.style.display = 'none'; });
         return;
       }
       const projV = new THREE.Vector3();
+      const aliveIds = new Set();
       state.players.forEach(p => {
         if (!p.alive) {
           const old = nameTagEls.get(p.id);
           if (old) old.style.display = 'none';
           return;
         }
+        aliveIds.add(p.id);
         let el = nameTagEls.get(p.id);
         const col = SLOT_COLORS[p.slot % 4];
         if (!el) {
@@ -1469,6 +1437,9 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
           el.style.display = 'flex';
         }
       });
+      nameTagEls.forEach((el, id) => {
+        if (!aliveIds.has(id)) el.style.display = 'none';
+      });
     }
 
     function clearActiveFigs() {
@@ -1481,11 +1452,25 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
 
     function spawnAllFigs() {
       clearActiveFigs();
+      if (previewFig) previewFig.root.visible = false;
       state.players.forEach(p => {
         const col = SLOT_COLORS[p.slot % 4];
         const f = buildFigurine(p.char, col.hex);
+        f.root.position.set(p.x || 0, 0, p.z || 0);
+        f.root.rotation.y = p.angle || 0;
+        f.root.visible = false;
         scene.add(f.root);
         activeFigs.set(p.id, f);
+      });
+    }
+
+    function pruneStaleFigs() {
+      const validIds = new Set(state.players.map(p => p.id));
+      activeFigs.forEach((fig, id) => {
+        if (!validIds.has(id)) {
+          scene.remove(fig.root);
+          activeFigs.delete(id);
+        }
       });
     }
 
@@ -1909,6 +1894,7 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
           } else if (msg.type === 'WELCOME') {
             clearTimers();
             state.players = msg.players || [];
+            if (msg.yourId) state.myId = msg.yourId;
             if (msg.winScore) state.winScore = msg.winScore;
             document.getElementById('guestConnectingBox').classList.add('hidden');
             document.getElementById('lobbyPlayersBox').classList.remove('hidden');
@@ -1926,10 +1912,28 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
             startMatchLocal(false);
           } else if (msg.type === 'ROUND_START') {
             state.players = msg.players || state.players;
+            pruneStaleFigs();
             beginRound(msg.roundId, msg.shrinkIdx, msg.isShrink, msg.bannerText, msg.bannerSub);
           } else if (msg.type === 'STATE_SYNC') {
             state.lockedCount = msg.lockedCount || 0;
             state.totalCount = msg.totalCount || getAlivePlayers().length;
+            if (Array.isArray(msg.players)) {
+              msg.players.forEach(sp => {
+                const p = state.players.find(pl => pl.id === sp.id);
+                if (!p) return;
+                p.alive = !!sp.alive;
+                if (sp.id !== state.myId) {
+                  p._prevX = p.x;
+                  p._prevZ = p.z;
+                  p.x = sp.x;
+                  p.z = sp.z;
+                  p.angle = sp.angle;
+                  p.locked = !!sp.locked;
+                }
+                const fig = activeFigs.get(p.id);
+                if (fig && !p.alive) fig.root.visible = false;
+              });
+            }
             updateHud();
           } else if (msg.type === 'REQ_FINAL') {
             const me = getMe();
@@ -2034,7 +2038,15 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
         fittedCamTarget.copy(f.target);
       }
 
-      state.players.forEach(p => { p.locked = false; p._finalOk = false; });
+      if (previewFig) previewFig.root.visible = false;
+      pruneStaleFigs();
+
+      state.players.forEach(p => {
+        p.locked = false;
+        p._finalOk = false;
+        p._prevX = p.x;
+        p._prevZ = p.z;
+      });
       const alive = getAlivePlayers();
       state.lockedCount = 0;
       state.totalCount = alive.length;
@@ -2042,8 +2054,15 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
 
       activeFigs.forEach((fig, pid) => {
         const p = state.players.find(x => x.id === pid);
-        fig.hitAnim = 0; fig.bodyGroup.rotation.set(0, 0, 0);
-        fig.root.visible = !!(p && p.alive && pid === state.myId);
+        if (!p) {
+          fig.root.visible = false;
+          return;
+        }
+        fig.hitAnim = 0;
+        fig.bodyGroup.rotation.set(0, 0, 0);
+        fig.root.position.set(p.x || 0, 0, p.z || 0);
+        fig.root.rotation.y = p.angle || 0;
+        fig.root.visible = !!(p.alive && pid === state.myId);
       });
       aimLines.forEach(l => l.grp.visible = false);
       bullets.forEach(b => b.visible = false);
@@ -2068,9 +2087,12 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
             const al = getAlivePlayers();
             const lc = al.filter(p => p.locked).length;
             state.lockedCount = lc; state.totalCount = al.length; updateHud();
-            broadcast({ type: 'STATE_SYNC', lockedCount: lc, totalCount: al.length });
+            const snap = state.players.map(p => ({
+              id: p.id, x: p.x, z: p.z, angle: p.angle, locked: !!p.locked, alive: !!p.alive
+            }));
+            broadcast({ type: 'STATE_SYNC', lockedCount: lc, totalCount: al.length, players: snap });
           }
-        }, 120);
+        }, 65);
       }
 
       const title = customBanner || (isShrink ? `ALAN KÜÇÜLDÜ: ${state.targetArenaSize}m` : `Tur ${roundId}`);
@@ -2243,7 +2265,8 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
 
     function beginFirePhase() {
       state.phase = 'FIRE'; state.shotElapsed = 0; state.hitstop = 0; state.impactDone = false;
-      state.killcam = !!(state.fireData && state.fireData.anyHit);
+      const hitCount = (state.fireData?.shots || []).filter(s => s.hitTargetId).length;
+      state.killcam = (hitCount === 1);
       aimLines.forEach(l => l.grp.visible = false);
       bullets.forEach(b => b.visible = false);
 
@@ -2431,9 +2454,16 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
       }
 
       if (state.phase === 'LOBBY') {
-        if (previewFig) { previewFig.root.visible = true; previewFig.root.rotation.y = t * 0.5; previewFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04; }
-        camPosT.set(Math.sin(t * 0.2) * 5.8 + 1.8, 3.8, Math.cos(t * 0.2) * 5.8 + 0.8);
-        camLookT.set(-0.9, 1.0, 0);
+        if (previewFig) {
+          previewFig.root.visible = true;
+          previewFig.root.rotation.y = t * 0.5;
+          previewFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04;
+        }
+        const isWide = window.innerWidth >= 640;
+        const lookX = isWide ? -2.2 : 0;
+        const lookY = isWide ? 1.05 : 1.45;
+        camPosT.set(lookX + Math.sin(t * 0.25) * 4.6, isWide ? 2.7 : 3.6, Math.cos(t * 0.25) * 4.6);
+        camLookT.set(lookX, lookY, 0);
         camera.fov = lerp(camera.fov, 38, dt * 4); camera.updateProjectionMatrix();
       } else if (state.phase === 'STEALTH' || state.phase === 'STEALTH_WAIT') {
         if (state.phase === 'STEALTH') {
@@ -2450,6 +2480,7 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
         const lim = Math.max(0.55, state.arenaSize / 2 - PLAYER_RADIUS * 0.65);
         const me = getMe();
         let moving = false;
+
         if (me && me.alive && state.phase === 'STEALTH') {
           let mx = 0, mz = 0;
           if (keys['w'] || keys['arrowup']) mz -= 1;
@@ -2472,7 +2503,10 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
           myLine.grp.visible = true;
           updateAimLineVis(myLine, me.x, me.z, me.angle, state.arenaSize, me.locked, SLOT_COLORS[me.slot % 4].hex);
           const myFig = activeFigs.get(me.id);
-          if (myFig) animFig(myFig, me, moving, dt, t);
+          if (myFig) {
+            myFig.root.visible = true;
+            animFig(myFig, me, moving, dt, t);
+          }
         }
 
         if (state.mode === 'bot' && state.phase === 'STEALTH') {
@@ -2492,15 +2526,20 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
           });
         }
 
-        camPosT.copy(fittedCamPos); camLookT.copy(fittedCamTarget);
-        camera.fov = lerp(camera.fov, 38, dt * 4); camera.updateProjectionMatrix();
         if (me && !me.alive) {
-          getAlivePlayers().forEach(p => {
+          aimLines.forEach(l => l.grp.visible = false);
+          state.players.forEach(p => {
             const fig = activeFigs.get(p.id);
-            if (fig) {
-              fig.root.visible = true;
-              animFig(fig, p, false, dt, t);
+            if (!fig) return;
+            if (!p.alive) {
+              fig.root.visible = false;
+              return;
             }
+            fig.root.visible = true;
+            const isMoving = Math.hypot(p.x - (p._prevX ?? p.x), p.z - (p._prevZ ?? p.z)) > 0.002;
+            p._prevX = p.x;
+            p._prevZ = p.z;
+            animFig(fig, p, isMoving, dt, t);
             const line = aimLines[p.slot % 4];
             if (line) {
               line.grp.visible = true;
@@ -2508,8 +2547,10 @@ function rayCircleThick(ox, oz, angle, cx, cz, r) {
             }
           });
         }
-        
-if (state.phase === 'STEALTH' && state.timer <= 0) finishStealth();
+
+        camPosT.copy(fittedCamPos); camLookT.copy(fittedCamTarget);
+        camera.fov = lerp(camera.fov, 38, dt * 4); camera.updateProjectionMatrix();
+        if (state.phase === 'STEALTH' && state.timer <= 0) finishStealth();
       } else if (state.phase === 'REVEAL') {
         state.timer = Math.max(0, state.timer - dt);
         const sec = Math.ceil(state.timer);
@@ -2553,12 +2594,17 @@ if (state.phase === 'STEALTH' && state.timer <= 0) finishStealth();
           camPosT.set(wx - dx * 3.1 - dz * 2.4, MUZZLE_Y + 1.05, wz - dz * 3.1 + dx * 2.4);
           camLookT.set(wx + dx * 1.8, MUZZLE_Y, wz + dz * 1.8);
           camera.fov = lerp(camera.fov, 34, dt * 8); camera.updateProjectionMatrix();
+        } else {
+          camPosT.copy(fittedCamPos);
+          camLookT.copy(fittedCamTarget);
+          camera.fov = lerp(camera.fov, 38, dt * 5);
+          camera.updateProjectionMatrix();
         }
 
         if (!state.impactDone && state.shotElapsed >= endT) {
           state.impactDone = true;
           bullets.forEach(b => b.visible = false);
-          if (state.killcam) {
+          if (hitShots.length > 0) {
             state.hitstop = 0.12; sfx.hit();
             hitShots.forEach(hs => {
               const tf = activeFigs.get(hs.hitTargetId);
