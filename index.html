@@ -442,34 +442,41 @@
 
       <div class="mt-3">
         <div class="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#7a6957] mb-1.5">Karakterini Seç</div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button data-char="takla" class="char-pill active rounded-2xl p-1.5 text-center">
+        <div class="grid grid-cols-5 gap-1">
+          <button data-char="peekaboo" class="char-pill active rounded-2xl p-1 text-center">
+            <div class="flex justify-center gap-1 mb-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#a88ad8]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#b9d987]"></span>
+            </div>
+            <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Peekaboo</div>
+          </button>
+          <button data-char="takla" class="char-pill rounded-2xl p-1 text-center">
             <div class="flex justify-center gap-1 mb-1">
               <span class="w-2.5 h-2.5 rounded-full bg-[#e49675]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#c45742]"></span>
             </div>
-            <div class="text-[11px] font-extrabold text-[#2e2924]">Takla</div>
+            <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Takla</div>
           </button>
-          <button data-char="palamut" class="char-pill rounded-2xl p-1.5 text-center">
+          <button data-char="palamut" class="char-pill rounded-2xl p-1 text-center">
             <div class="flex justify-center gap-1 mb-1">
               <span class="w-2.5 h-2.5 rounded-full bg-[#6f8a75]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#a87439]"></span>
             </div>
-            <div class="text-[11px] font-extrabold text-[#2e2924]">Palamut</div>
+            <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Palamut</div>
           </button>
-          <button data-char="burgu" class="char-pill rounded-2xl p-1.5 text-center">
+          <button data-char="burgu" class="char-pill rounded-2xl p-1 text-center">
             <div class="flex justify-center gap-1 mb-1">
               <span class="w-2.5 h-2.5 rounded-full bg-[#3c6e94]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#c48823]"></span>
             </div>
-            <div class="text-[11px] font-extrabold text-[#2e2924]">Burgu</div>
+            <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Burgu</div>
           </button>
-          <button data-char="kozalak" class="char-pill rounded-2xl p-1.5 text-center">
+          <button data-char="kozalak" class="char-pill rounded-2xl p-1 text-center">
             <div class="flex justify-center gap-1 mb-1">
               <span class="w-2.5 h-2.5 rounded-full bg-[#8a5d42]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#7a5182]"></span>
             </div>
-            <div class="text-[11px] font-extrabold text-[#2e2924]">Kozalak</div>
+            <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Kozalak</div>
           </button>
         </div>
       </div>
@@ -534,8 +541,8 @@
           <canvas id="roomCharPreviewCanvas" width="360" height="360" class="w-full h-full block"></canvas>
         </div>
         <div>
-          <div id="roomCharPreviewName" class="text-base font-extrabold text-[#2e2924]">Takla</div>
-          <div id="roomCharPreviewColor" class="text-[11px] font-bold text-[#6e6052]">Mercan</div>
+          <div id="roomCharPreviewName" class="text-base font-extrabold text-[#2e2924]">Peekaboo</div>
+          <div id="roomCharPreviewColor" class="text-[11px] font-bold text-[#6e6052]">Lavanta · Mercan</div>
         </div>
       </div>
 
@@ -588,11 +595,12 @@
 
           <div class="mt-3 pt-2.5 border-t border-[#e0d4c0]">
             <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957] mb-1.5 text-center">Karakter Değiştir</div>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button data-lchar="takla" class="lchar-pill seg-btn active rounded-xl py-1.5 text-[11px] font-bold">Takla</button>
-              <button data-lchar="palamut" class="lchar-pill seg-btn rounded-xl py-1.5 text-[11px] font-bold">Palamut</button>
-              <button data-lchar="burgu" class="lchar-pill seg-btn rounded-xl py-1.5 text-[11px] font-bold">Burgu</button>
-              <button data-lchar="kozalak" class="lchar-pill seg-btn rounded-xl py-1.5 text-[11px] font-bold">Kozalak</button>
+            <div class="grid grid-cols-5 gap-1">
+              <button data-lchar="peekaboo" class="lchar-pill seg-btn active rounded-xl py-1.5 text-[10px] font-bold truncate">Peekaboo</button>
+              <button data-lchar="takla" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Takla</button>
+              <button data-lchar="palamut" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Palamut</button>
+              <button data-lchar="burgu" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Burgu</button>
+              <button data-lchar="kozalak" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Kozalak</button>
             </div>
           </div>
 
@@ -676,7 +684,7 @@
     /* =========================================================================
        1. SABİTLER, RENKLER, UPGRADE'LER & TEMALAR
        ========================================================================= */
-    const PEER_PREFIX = 'golge-duello-ilayda-v4-';
+    const PEER_PREFIX = 'canavar-koyu-duello-v1-';
     const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const MAX_PLAYERS = 4;
     const MIN_PLAYERS = 2;
@@ -721,8 +729,8 @@
       { name: 'Mürdüm', hex: 0x7a5182, css: '#7a5182', dark: '#54355b' }
     ];
 
-    const CHAR_LABELS = { takla: 'Takla', palamut: 'Palamut', burgu: 'Burgu', kozalak: 'Kozalak' };
-    const CHAR_IDS = ['takla', 'palamut', 'burgu', 'kozalak'];
+    const CHAR_LABELS = { peekaboo: 'Peekaboo', takla: 'Takla', palamut: 'Palamut', burgu: 'Burgu', kozalak: 'Kozalak' };
+    const CHAR_IDS = ['peekaboo', 'takla', 'palamut', 'burgu', 'kozalak'];
 
     const ICE_CONFIG = {
       debug: 0,
@@ -968,19 +976,63 @@
       const shieldHalo = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.05, 8, 24), new THREE.MeshBasicMaterial({ color: 0x5b9bd5 }));
       shieldHalo.visible = false; root.add(shieldHalo);
       const accent = matOpaque(slotHex);
-      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.49, 22, 18), accent);
-      torso.position.y = 0.68; bodyGroup.add(torso);
-      headGroup.position.set(0, 1.28, 0.02); bodyGroup.add(headGroup);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 16), matOpaque(0xf2e7d2));
-      headGroup.add(head);
-      if (charId === 'takla') {
-        [-1, 1].forEach(s => { const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 6), accent); ear.position.set(s * 0.26, 0.34, 0); headGroup.add(ear); });
-      } else if (charId === 'palamut') {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 14), matOpaque(0xa87439)); cap.position.y = 0.2; headGroup.add(cap);
-      } else if (charId === 'burgu') {
-        const s1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.12, 10, 20), matOpaque(0x6788ad)); s1.rotation.x = Math.PI / 2; s1.position.y = 0.32; headGroup.add(s1);
+      if (charId === 'peekaboo') {
+        const lavender = matOpaque(0xa88ad8, { roughness: 0.78 });
+        const leafMat = matOpaque(0x9bc472, { roughness: 0.76 });
+        const cheekMat = matOpaque(0xee8f9c, { roughness: 0.72 });
+        const eyeMat = matOpaque(0x2e2924, { roughness: 0.35 });
+
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 20), lavender);
+        puff.scale.set(1.06, 1.0, 0.96);
+        puff.position.y = 0.86;
+        bodyGroup.add(puff);
+
+        // Yumuşak yanaklar ve gözler
+        [-1, 1].forEach(s => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), eyeMat);
+          eye.position.set(s * 0.21, 0.96, 0.54);
+          bodyGroup.add(eye);
+
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), cheekMat);
+          cheek.scale.set(1.25, 0.75, 0.5);
+          cheek.position.set(s * 0.33, 0.84, 0.51);
+          bodyGroup.add(cheek);
+
+          // Küçük ayaklar
+          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), lavender);
+          foot.scale.set(1.05, 0.72, 1.25);
+          foot.position.set(s * 0.24, 0.14, 0.12);
+          bodyGroup.add(foot);
+        });
+
+        // Tepedeki iki yapraklı filiz
+        headGroup.position.set(0, 1.46, 0);
+        bodyGroup.add(headGroup);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.26, 8), leafMat);
+        stem.position.y = 0.12;
+        headGroup.add(stem);
+        [-1, 1].forEach(s => {
+          const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), leafMat);
+          leaf.scale.set(1.35, 0.42, 0.75);
+          leaf.position.set(s * 0.17, 0.24, 0);
+          leaf.rotation.z = s * -0.45;
+          headGroup.add(leaf);
+        });
       } else {
-        const t1 = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.45, 8), matOpaque(0x5b3b28)); t1.position.y = 0.42; headGroup.add(t1);
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.49, 22, 18), accent);
+        torso.position.y = 0.68; bodyGroup.add(torso);
+        headGroup.position.set(0, 1.28, 0.02); bodyGroup.add(headGroup);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 16), matOpaque(0xf2e7d2));
+        headGroup.add(head);
+        if (charId === 'takla') {
+          [-1, 1].forEach(s => { const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 6), accent); ear.position.set(s * 0.26, 0.34, 0); headGroup.add(ear); });
+        } else if (charId === 'palamut') {
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 14), matOpaque(0xa87439)); cap.position.y = 0.2; headGroup.add(cap);
+        } else if (charId === 'burgu') {
+          const s1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.12, 10, 20), matOpaque(0x6788ad)); s1.rotation.x = Math.PI / 2; s1.position.y = 0.32; headGroup.add(s1);
+        } else {
+          const t1 = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.45, 8), matOpaque(0x5b3b28)); t1.position.y = 0.42; headGroup.add(t1);
+        }
       }
       return { root, bodyGroup, headGroup, leftFoot, rightFoot, weaponArm, muzzlePoint, shieldHalo, walkPhase: 0, popTimer: 0, hitAnim: 0, recoil: 0 };
     }
@@ -1000,7 +1052,7 @@
     };
 
     const state = {
-      mode: 'lobby', phase: 'LOBBY', myChar: 'takla', myName: 'Oyuncu', myId: 'local-0',
+      mode: 'lobby', phase: 'LOBBY', myChar: 'peekaboo', myName: 'Oyuncu', myId: 'local-0',
       botCount: 2, winScore: 3, fastMode: false, roundId: 1, shrinkIdx: 0,
       arenaSize: ARENA_STAGES[0], targetArenaSize: ARENA_STAGES[0], players: [], roomCode: '', lastJoinCode: '',
       timer: 0, lastSec: -1, fireData: null, shotElapsed: 0, hitstop: 0, impactDone: false, killcam: false,
@@ -1048,7 +1100,7 @@
       const nameEl = document.getElementById('roomCharPreviewName');
       const colEl = document.getElementById('roomCharPreviewColor');
       if (nameEl) nameEl.textContent = CHAR_LABELS[state.myChar] || state.myChar;
-      if (colEl) colEl.textContent = col.name;
+      if (colEl) colEl.textContent = state.myChar === 'peekaboo' ? `Lavanta · ${col.name}` : col.name;
     }
 
     function refreshPreview() {
