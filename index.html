@@ -464,12 +464,12 @@
             </div>
             <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Palamut</div>
           </button>
-          <button data-char="burgu" class="char-pill rounded-2xl p-1 text-center">
+          <button data-char="ordek" class="char-pill rounded-2xl p-1 text-center">
             <div class="flex justify-center gap-1 mb-1">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#3c6e94]"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-[#c48823]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#f4d06f]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#e67e22]"></span>
             </div>
-            <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Burgu</div>
+            <div class="text-[10px] font-extrabold text-[#2e2924] truncate">Ördek</div>
           </button>
           <button data-char="kozalak" class="char-pill rounded-2xl p-1 text-center">
             <div class="flex justify-center gap-1 mb-1">
@@ -482,14 +482,6 @@
       </div>
 
       <div class="mt-3.5 pt-3 border-t border-[#e0d4c0] space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957]">Bot Maç Boyutu</span>
-          <div class="flex gap-1">
-            <button data-botcount="2" class="seg-btn active rounded-lg px-2 py-0.5 text-[10px] font-extrabold">2 Kişi</button>
-            <button data-botcount="3" class="seg-btn rounded-lg px-2 py-0.5 text-[10px] font-extrabold">3 Kişi</button>
-            <button data-botcount="4" class="seg-btn rounded-lg px-2 py-0.5 text-[10px] font-extrabold">4 Kişi</button>
-          </div>
-        </div>
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7a6957]">Kaçta Bitsin?</span>
           <div class="flex gap-1">
@@ -505,9 +497,6 @@
           <button id="btnFastLobby" class="fast-toggle seg-btn rounded-lg px-2.5 py-0.5 text-[10px] font-extrabold">Normal</button>
         </div>
         <div class="flex flex-col gap-2 pt-0.5">
-          <button id="btnPlayBot" class="btn-sage w-full rounded-xl py-2.5 px-4 text-sm font-extrabold">
-            Botla Oyna (Test · 2 Kişi)
-          </button>
           <button id="btnCreateRoom" class="btn-terra w-full rounded-xl py-2.5 px-4 text-sm font-extrabold">
             Online Oda Oluştur (2–4 Oyuncu)
           </button>
@@ -599,7 +588,7 @@
               <button data-lchar="peekaboo" class="lchar-pill seg-btn active rounded-xl py-1.5 text-[10px] font-bold truncate">Peekaboo</button>
               <button data-lchar="takla" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Takla</button>
               <button data-lchar="palamut" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Palamut</button>
-              <button data-lchar="burgu" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Burgu</button>
+              <button data-lchar="ordek" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Ördek</button>
               <button data-lchar="kozalak" class="lchar-pill seg-btn rounded-xl py-1.5 text-[10px] font-bold truncate">Kozalak</button>
             </div>
           </div>
@@ -729,8 +718,8 @@
       { name: 'Mürdüm', hex: 0x7a5182, css: '#7a5182', dark: '#54355b' }
     ];
 
-    const CHAR_LABELS = { peekaboo: 'Peekaboo', takla: 'Takla', palamut: 'Palamut', burgu: 'Burgu', kozalak: 'Kozalak' };
-    const CHAR_IDS = ['peekaboo', 'takla', 'palamut', 'burgu', 'kozalak'];
+    const CHAR_LABELS = { peekaboo: 'Peekaboo', takla: 'Takla', palamut: 'Palamut', ordek: 'Ördek', kozalak: 'Kozalak' };
+    const CHAR_IDS = ['peekaboo', 'takla', 'palamut', 'ordek', 'kozalak'];
 
     const ICE_CONFIG = {
       debug: 0,
@@ -1046,21 +1035,349 @@
           leaf.rotation.z = s * -0.42;
           headGroup.add(leaf);
         });
-      } else {
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.49, 22, 18), accent);
-        torso.position.y = 0.68; bodyGroup.add(torso);
-        headGroup.position.set(0, 1.28, 0.02); bodyGroup.add(headGroup);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 16), matOpaque(0xf2e7d2));
+      } else if (charId === 'takla') {
+        // Takla: Tatlı kedi/tilki figürü — dik kulaklar, pembe iç kulak, atkı, kıvrık kuyruk, bıyık
+        const furMat = new THREE.MeshStandardMaterial({ color: 0xe49675, roughness: 0.72 });
+        const creamMat = new THREE.MeshStandardMaterial({ color: 0xfaf2e4, roughness: 0.76 });
+        const innerEarMat = new THREE.MeshStandardMaterial({ color: 0xf2a6b3, roughness: 0.72 });
+        const scarfMat = new THREE.MeshStandardMaterial({ color: 0xc45742, roughness: 0.65 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x261f2d, roughness: 0.22 });
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf093a2, roughness: 0.65 });
+
+        // Tombul gövde + krem karın
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), furMat);
+        torso.scale.set(1.04, 0.94, 0.96);
+        torso.position.y = 0.56;
+        torso.castShadow = true;
+        bodyGroup.add(torso);
+
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 14), creamMat);
+        belly.scale.set(0.95, 1.0, 0.45);
+        belly.position.set(0, 0.52, 0.30);
+        bodyGroup.add(belly);
+
+        // Kırmızı atkı + sarkan uç
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.075, 12, 24), scarfMat);
+        scarf.rotation.x = Math.PI / 2;
+        scarf.position.y = 0.88;
+        bodyGroup.add(scarf);
+
+        const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.07), scarfMat);
+        scarfTail.position.set(0.18, 0.74, 0.28);
+        scarfTail.rotation.z = -0.25;
+        bodyGroup.add(scarfTail);
+
+        // Kıvrık kuyruk
+        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), furMat);
+        tail.scale.set(0.75, 1.6, 0.75);
+        tail.position.set(0, 0.55, -0.44);
+        tail.rotation.x = -0.55;
+        bodyGroup.add(tail);
+
+        const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), creamMat);
+        tailTip.position.set(0, 0.78, -0.58);
+        bodyGroup.add(tailTip);
+
+        // Kollar & ayaklar
+        [-1, 1].forEach(s => {
+          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), furMat);
+          foot.scale.set(1.02, 0.72, 1.25);
+          foot.position.set(s * 0.20, 0.11, 0.08);
+          bodyGroup.add(foot);
+
+          const arm = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), furMat);
+          arm.scale.set(0.85, 1.22, 0.85);
+          arm.position.set(s * 0.44, 0.62, 0.06);
+          arm.rotation.z = s * -0.42;
+          bodyGroup.add(arm);
+        });
+
+        // Kafa
+        headGroup.position.set(0, 1.18, 0.02);
+        bodyGroup.add(headGroup);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 20), furMat);
+        head.scale.set(1.08, 0.94, 0.98);
+        head.castShadow = true;
         headGroup.add(head);
-        if (charId === 'takla') {
-          [-1, 1].forEach(s => { const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 6), accent); ear.position.set(s * 0.26, 0.34, 0); headGroup.add(ear); });
-        } else if (charId === 'palamut') {
-          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 14), matOpaque(0xa87439)); cap.position.y = 0.2; headGroup.add(cap);
-        } else if (charId === 'burgu') {
-          const s1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.12, 10, 20), matOpaque(0x6788ad)); s1.rotation.x = Math.PI / 2; s1.position.y = 0.32; headGroup.add(s1);
-        } else {
-          const t1 = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.45, 8), matOpaque(0x5b3b28)); t1.position.y = 0.42; headGroup.add(t1);
-        }
+
+        // Yüz maskesi + gözler + yanaklar + burun
+        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), creamMat);
+        muzzle.scale.set(1.2, 0.72, 0.65);
+        muzzle.position.set(0, -0.06, 0.30);
+        headGroup.add(muzzle);
+
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), eyeMat);
+        nose.scale.set(1.2, 0.8, 0.8);
+        nose.position.set(0, -0.03, 0.39);
+        headGroup.add(nose);
+
+        [-1, 1].forEach(s => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 12), eyeMat);
+          eye.position.set(s * 0.16, 0.04, 0.33);
+          headGroup.add(eye);
+
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), shineMat);
+          shine.position.set(s * 0.16 - 0.02, 0.065, 0.38);
+          headGroup.add(shine);
+
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), cheekMat);
+          cheek.scale.set(1.25, 0.7, 0.4);
+          cheek.position.set(s * 0.25, -0.05, 0.30);
+          headGroup.add(cheek);
+
+          // Dik kulaklar + pembe iç kısım
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.34, 12), furMat);
+          ear.position.set(s * 0.24, 0.34, 0);
+          ear.rotation.z = s * -0.28;
+          headGroup.add(ear);
+
+          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 10), innerEarMat);
+          inner.position.set(s * 0.24, 0.33, 0.045);
+          inner.rotation.z = s * -0.28;
+          headGroup.add(inner);
+        });
+      } else if (charId === 'palamut') {
+        // Palamut: Tatlı meşe palamudu dostu — dokulu bere şapka, yapraklı sap, yeşil gövde
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x6f8a75, roughness: 0.76 });
+        const faceMat = new THREE.MeshStandardMaterial({ color: 0xf4e4c8, roughness: 0.75 });
+        const capMat = new THREE.MeshStandardMaterial({ color: 0x8f5b2c, roughness: 0.85 });
+        const capRimMat = new THREE.MeshStandardMaterial({ color: 0x76481f, roughness: 0.88 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x8fbe63, roughness: 0.70 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x261f2d, roughness: 0.22 });
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf093a2, roughness: 0.65 });
+
+        // Yuvarlak gövde + kollar + ayaklar
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 20), bodyMat);
+        torso.scale.set(1.04, 0.92, 0.96);
+        torso.position.y = 0.54;
+        torso.castShadow = true;
+        bodyGroup.add(torso);
+
+        [-1, 1].forEach(s => {
+          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), capMat);
+          foot.scale.set(1.02, 0.72, 1.25);
+          foot.position.set(s * 0.19, 0.11, 0.08);
+          bodyGroup.add(foot);
+
+          const arm = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), bodyMat);
+          arm.scale.set(0.85, 1.18, 0.85);
+          arm.position.set(s * 0.43, 0.60, 0.06);
+          arm.rotation.z = s * -0.45;
+          bodyGroup.add(arm);
+        });
+
+        // Kafa
+        headGroup.position.set(0, 1.12, 0.02);
+        bodyGroup.add(headGroup);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 22, 18), faceMat);
+        head.scale.set(1.04, 0.96, 1.0);
+        head.castShadow = true;
+        headGroup.add(head);
+
+        // Gözler + yanaklar + gülümseme
+        [-1, 1].forEach(s => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), eyeMat);
+          eye.position.set(s * 0.145, 0.01, 0.325);
+          headGroup.add(eye);
+
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), shineMat);
+          shine.position.set(s * 0.145 - 0.02, 0.032, 0.375);
+          headGroup.add(shine);
+
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), cheekMat);
+          cheek.scale.set(1.25, 0.7, 0.4);
+          cheek.position.set(s * 0.23, -0.07, 0.295);
+          headGroup.add(cheek);
+        });
+
+        const smile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 8, 16, Math.PI), eyeMat);
+        smile.position.set(0, -0.06, 0.34);
+        smile.rotation.z = Math.PI;
+        headGroup.add(smile);
+
+        // Palamut bere şapka + kenar şeridi + sap + küçük yaprak
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.415, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), capMat);
+        cap.position.y = 0.08;
+        cap.castShadow = true;
+        headGroup.add(cap);
+
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.055, 10, 24), capRimMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.12;
+        headGroup.add(rim);
+
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.22, 8), capRimMat);
+        stem.position.set(0, 0.52, 0);
+        stem.rotation.z = -0.18;
+        headGroup.add(stem);
+
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), leafMat);
+        leaf.scale.set(1.45, 0.32, 0.72);
+        leaf.position.set(0.14, 0.54, 0);
+        leaf.rotation.z = 0.35;
+        headGroup.add(leaf);
+      } else if (charId === 'ordek') {
+        // Ördek: Tombul sarı ördek — turuncu gaga, paletli ayaklar, yan kanatlar, tepe tüyü
+        const duckMat = new THREE.MeshStandardMaterial({ color: 0xf4d06f, roughness: 0.70 });
+        const wingMat = new THREE.MeshStandardMaterial({ color: 0xe6bb4c, roughness: 0.72 });
+        const beakMat = new THREE.MeshStandardMaterial({ color: 0xe67e22, roughness: 0.55 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x261f2d, roughness: 0.2 });
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf093a2, roughness: 0.65 });
+
+        // Tombul gövde
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 22), duckMat);
+        torso.scale.set(1.06, 0.90, 1.02);
+        torso.position.y = 0.55;
+        torso.castShadow = true;
+        bodyGroup.add(torso);
+
+        // Küçük ördek kuyruğu
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 10), duckMat);
+        tail.position.set(0, 0.68, -0.46);
+        tail.rotation.x = -0.85;
+        bodyGroup.add(tail);
+
+        // Kanatlar ve paletli turuncu ayaklar
+        [-1, 1].forEach(s => {
+          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), beakMat);
+          foot.scale.set(1.15, 0.45, 1.45);
+          foot.position.set(s * 0.20, 0.08, 0.14);
+          foot.castShadow = true;
+          bodyGroup.add(foot);
+
+          const wing = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), wingMat);
+          wing.scale.set(0.55, 0.95, 1.28);
+          wing.position.set(s * 0.46, 0.60, -0.02);
+          wing.rotation.z = s * -0.28;
+          wing.rotation.y = s * 0.18;
+          bodyGroup.add(wing);
+        });
+
+        // Kafa
+        headGroup.position.set(0, 1.14, 0.04);
+        bodyGroup.add(headGroup);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.37, 24, 20), duckMat);
+        head.scale.set(1.05, 0.96, 1.0);
+        head.castShadow = true;
+        headGroup.add(head);
+
+        // Üstlü altlı tombul turuncu gaga
+        const topBeak = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), beakMat);
+        topBeak.scale.set(1.18, 0.42, 0.85);
+        topBeak.position.set(0, -0.05, 0.36);
+        headGroup.add(topBeak);
+
+        const botBeak = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), beakMat);
+        botBeak.scale.set(1.08, 0.34, 0.72);
+        botBeak.position.set(0, -0.10, 0.34);
+        headGroup.add(botBeak);
+
+        // Gözler, parlama noktaları ve pembe yanaklar
+        [-1, 1].forEach(s => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 12), eyeMat);
+          eye.position.set(s * 0.16, 0.06, 0.31);
+          headGroup.add(eye);
+
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), shineMat);
+          shine.position.set(s * 0.16 - 0.02, 0.085, 0.36);
+          headGroup.add(shine);
+
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), cheekMat);
+          cheek.scale.set(1.25, 0.72, 0.4);
+          cheek.position.set(s * 0.25, -0.03, 0.27);
+          headGroup.add(cheek);
+        });
+
+        // Tepede 2 minik kıvrık ördek tüyü
+        const tuft1 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), duckMat);
+        tuft1.scale.set(0.65, 1.45, 0.65);
+        tuft1.position.set(-0.04, 0.38, -0.02);
+        tuft1.rotation.z = 0.25;
+        headGroup.add(tuft1);
+
+        const tuft2 = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), duckMat);
+        tuft2.scale.set(0.6, 1.25, 0.6);
+        tuft2.position.set(0.05, 0.36, -0.04);
+        tuft2.rotation.z = -0.35;
+        headGroup.add(tuft2);
+      } else {
+        // Kozalak: Katmanlı orman kozalağı — üst üste binen pullar, mürdüm atkı/şerit, tatlı yüz
+        const coneMat = new THREE.MeshStandardMaterial({ color: 0x7a5036, roughness: 0.84 });
+        const coneDarkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a26, roughness: 0.86 });
+        const faceMat = new THREE.MeshStandardMaterial({ color: 0xf2e4d0, roughness: 0.76 });
+        const berryMat = new THREE.MeshStandardMaterial({ color: 0x7a5182, roughness: 0.62 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x261f2d, roughness: 0.22 });
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf093a2, roughness: 0.65 });
+
+        // Gövde + mürdüm yaka
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 20), coneMat);
+        torso.scale.set(1.04, 0.92, 0.96);
+        torso.position.y = 0.54;
+        torso.castShadow = true;
+        bodyGroup.add(torso);
+
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.065, 10, 22), berryMat);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.y = 0.86;
+        bodyGroup.add(collar);
+
+        [-1, 1].forEach(s => {
+          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), coneDarkMat);
+          foot.scale.set(1.02, 0.72, 1.25);
+          foot.position.set(s * 0.19, 0.11, 0.08);
+          bodyGroup.add(foot);
+
+          const arm = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), coneMat);
+          arm.scale.set(0.85, 1.18, 0.85);
+          arm.position.set(s * 0.43, 0.60, 0.06);
+          arm.rotation.z = s * -0.42;
+          bodyGroup.add(arm);
+        });
+
+        // Kafa
+        headGroup.position.set(0, 1.12, 0.02);
+        bodyGroup.add(headGroup);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 22, 18), faceMat);
+        head.castShadow = true;
+        headGroup.add(head);
+
+        [-1, 1].forEach(s => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.066, 12, 10), eyeMat);
+          eye.position.set(s * 0.14, 0.01, 0.315);
+          headGroup.add(eye);
+
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), shineMat);
+          shine.position.set(s * 0.14 - 0.02, 0.032, 0.365);
+          headGroup.add(shine);
+
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), cheekMat);
+          cheek.scale.set(1.25, 0.7, 0.4);
+          cheek.position.set(s * 0.225, -0.07, 0.29);
+          headGroup.add(cheek);
+        });
+
+        // Katmanlı kozalak şapkası (3 kademe halka/pul)
+        const tier1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.24, 9), coneDarkMat);
+        tier1.position.y = 0.24;
+        headGroup.add(tier1);
+
+        const tier2 = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.24, 9), coneMat);
+        tier2.position.y = 0.38;
+        tier2.rotation.y = 0.35;
+        headGroup.add(tier2);
+
+        const tier3 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.22, 8), coneDarkMat);
+        tier3.position.y = 0.51;
+        headGroup.add(tier3);
+      }
       }
       return { root, bodyGroup, headGroup, leftFoot, rightFoot, weaponArm, muzzlePoint, shieldHalo, walkPhase: 0, popTimer: 0, hitAnim: 0, recoil: 0 };
     }
@@ -1105,8 +1422,8 @@
 
       roomPrevScene = new THREE.Scene();
       roomPrevCam = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
-      roomPrevCam.position.set(0, 1.25, 3.4);
-      roomPrevCam.lookAt(0, 0.72, 0);
+      roomPrevCam.position.set(0, 1.15, 4.1);
+      roomPrevCam.lookAt(0, 0.78, 0);
 
       roomPrevScene.add(new THREE.HemisphereLight(0xfffcf5, 0xcab99f, 1.0));
       const rSun = new THREE.DirectionalLight(0xfff3dc, 1.15);
@@ -1194,18 +1511,74 @@
     });
 
     document.getElementById('btnCreateRoom').addEventListener('click', () => {
-      sfx.unlock(); sfx.click(); state.mode = 'host'; state.phase = 'LOBBY'; state.roomCode = 'TPLJ';
+      sfx.unlock(); sfx.click(); state.mode = 'host'; state.phase = 'LOBBY'; state.roomCode = generateRoomCode();
       state.myId = 'host-0';
       state.players = [{ id: 'host-0', slot: 0, name: sanitizeName(document.getElementById('nicknameInput').value, 'Host'), char: state.myChar, score: 0, alive: true }];
       ui.lobby.classList.add('hidden'); ui.room.classList.remove('hidden'); ui.room.classList.add('flex');
       document.getElementById('hostInviteBox').classList.remove('hidden'); document.getElementById('lobbyPlayersBox').classList.remove('hidden');
-      document.getElementById('roomTitle').textContent = 'Oda: TPLJ'; document.getElementById('roomCodeBox').textContent = 'TPLJ';
+      document.getElementById('roomTitle').textContent = `Oda: ${state.roomCode}`; document.getElementById('roomCodeBox').textContent = state.roomCode; document.getElementById('inviteLinkInput').value = buildInviteUrl(state.roomCode);
       renderLobbySlots(); updateRoomCharPreview();
     });
 
     document.getElementById('btnCancelRoom').addEventListener('click', () => {
       state.phase = 'LOBBY'; ui.room.classList.add('hidden'); ui.room.classList.remove('flex'); ui.lobby.classList.remove('hidden'); refreshPreview();
     });
+
+    function showNotice(title, text) {
+      document.getElementById('noticeTitle').textContent = title;
+      document.getElementById('noticeText').textContent = text;
+      ui.notice.classList.remove('hidden');
+      ui.notice.classList.add('flex');
+    }
+    document.getElementById('btnNoticeOk').addEventListener('click', () => {
+      ui.notice.classList.add('hidden');
+      ui.notice.classList.remove('flex');
+    });
+
+    document.getElementById('btnCopyCode').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(state.roomCode); showNotice('Kopyalandı', `Oda kodu (${state.roomCode}) panoya kopyalandı.`); } catch (e) {}
+    });
+    document.getElementById('btnCopyLink').addEventListener('click', async () => {
+      const val = document.getElementById('inviteLinkInput').value;
+      try { await navigator.clipboard.writeText(val); showNotice('Kopyalandı', 'Davet bağlantısı panoya kopyalandı.'); } catch (e) {}
+    });
+
+    document.getElementById('btnJoinRoom').addEventListener('click', () => {
+      sfx.unlock(); sfx.click();
+      const code = sanitizeCode(document.getElementById('joinCodeInput').value);
+      if (code.length < 4) {
+        showNotice('Eksik Kod', 'Lütfen en az 4 karakterli bir oda kodu gir.');
+        return;
+      }
+      state.mode = 'guest';
+      state.phase = 'LOBBY';
+      state.roomCode = code;
+      state.myId = 'guest-' + randomShortId();
+      const nick = sanitizeName(document.getElementById('nicknameInput').value, 'Misafir');
+      state.players = [{ id: state.myId, slot: 1, name: nick, char: state.myChar, score: 0, alive: true }];
+      ui.lobby.classList.add('hidden');
+      ui.room.classList.remove('hidden');
+      ui.room.classList.add('flex');
+      document.getElementById('hostInviteBox').classList.add('hidden');
+      document.getElementById('lobbyPlayersBox').classList.remove('hidden');
+      document.getElementById('guestWinScoreInfo').classList.remove('hidden');
+      document.getElementById('roomTitle').textContent = `Oda: ${code}`;
+      document.getElementById('roomStatusText').textContent = 'ODADA';
+      document.getElementById('roomSubtitle').textContent = 'Hostun maçı başlatması bekleniyor...';
+      renderLobbySlots();
+      updateRoomCharPreview();
+    });
+
+    document.getElementById('btnStartOnlineMatch').addEventListener('click', () => {
+      sfx.unlock(); sfx.click();
+      if (state.players.length < MIN_PLAYERS) {
+        showNotice('Oyuncu Bekleniyor', 'Online maçı başlatmak için en az 2 oyuncu gerekli.');
+        return;
+      }
+      showNotice('Online Lobi', 'Oda hazır; PeerJS veri kanalı bağlandığında maç başlayacak.');
+    });
+
+    ensurePeerJS().catch(() => {});
 
     const clock = new THREE.Clock();
     function loop() {
