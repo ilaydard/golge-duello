@@ -1506,6 +1506,10 @@
         const me = getMe(); if (me) me.char = state.myChar;
         refreshPreview();
         renderLobbySlots();
+        if (state.mode === 'host') broadcastLobbySync();
+        else if (state.mode === 'guest' && guestConn && guestConn.open) {
+          try { guestConn.send({ type: 'char', char: state.myChar }); } catch (e) {}
+        }
       });
     });
 
@@ -1517,10 +1521,11 @@
       document.getElementById('hostInviteBox').classList.remove('hidden'); document.getElementById('lobbyPlayersBox').classList.remove('hidden');
       document.getElementById('roomTitle').textContent = `Oda: ${state.roomCode}`; document.getElementById('roomCodeBox').textContent = state.roomCode; document.getElementById('inviteLinkInput').value = buildInviteUrl(state.roomCode);
       renderLobbySlots(); updateRoomCharPreview();
+      startHostPeer(state.roomCode);
     });
 
     document.getElementById('btnCancelRoom').addEventListener('click', () => {
-      state.phase = 'LOBBY'; ui.room.classList.add('hidden'); ui.room.classList.remove('flex'); ui.lobby.classList.remove('hidden'); refreshPreview();
+      destroyNetwork(); state.mode = 'lobby'; state.phase = 'LOBBY'; ui.room.classList.add('hidden'); ui.room.classList.remove('flex'); ui.lobby.classList.remove('hidden'); refreshPreview();
     });
 
     function showNotice(title, text) {
@@ -1566,6 +1571,7 @@
       document.getElementById('roomSubtitle').textContent = 'Hostun maçı başlatması bekleniyor...';
       renderLobbySlots();
       updateRoomCharPreview();
+      startGuestPeer(code);
     });
 
     document.getElementById('btnStartOnlineMatch').addEventListener('click', () => {
@@ -1579,13 +1585,358 @@
 
     ensurePeerJS().catch(() => {});
 
+
+    /* =========================================================================
+       PEERJS ONLINE ODA & LOBİ SENKRONİZASYONU
+       ========================================================================= */
+    let netPeer = null;
+    const hostConns = new Map(); // peerId -> DataConnection
+    let guestConn = null;
+    let netReconnectTimer = null;
+
+    function setRoomDiag(serverTxt, iceTxt) {
+      const el = document.getElementById('roomDiagLine');
+      if (el) el.textContent = `Sunucu: ${serverTxt} | ICE: ${iceTxt}`;
+    }
+
+    function setRoomStatus(dotColor, statusTxt, subTxt) {
+      const dot = document.getElementById('roomStatusDot');
+      const st = document.getElementById('roomStatusText');
+      const sub = document.getElementById('roomSubtitle');
+      if (dot) dot.style.background = dotColor;
+      if (st) st.textContent = statusTxt;
+      if (sub && subTxt !== undefined) sub.textContent = subTxt;
+    }
+
+    function showRoomError(msg, raw) {
+      const box = document.getElementById('roomErrorBox');
+      const mEl = document.getElementById('roomErrorMsg');
+      const rEl = document.getElementById('roomErrorRaw');
+      const retry = document.getElementById('btnRetryRoom');
+      if (box && mEl) {
+        mEl.textContent = msg;
+        if (rEl) rEl.textContent = raw ? String(raw) : '';
+        box.classList.remove('hidden');
+      }
+      if (retry) retry.classList.remove('hidden');
+    }
+
+    function clearRoomError() {
+      const box = document.getElementById('roomErrorBox');
+      const retry = document.getElementById('btnRetryRoom');
+      if (box) box.classList.add('hidden');
+      if (retry) retry.classList.add('hidden');
+    }
+
+    function destroyNetwork() {
+      if (netReconnectTimer) { clearTimeout(netReconnectTimer); netReconnectTimer = null; }
+      hostConns.forEach(c => { try { c.close(); } catch (e) {} });
+      hostConns.clear();
+      if (guestConn) { try { guestConn.close(); } catch (e) {} guestConn = null; }
+      if (netPeer) { try { netPeer.destroy(); } catch (e) {} netPeer = null; }
+      setRoomDiag('-', '-');
+    }
+
+    function broadcastLobbySync() {
+      if (state.mode !== 'host') return;
+      const payload = {
+        type: 'lobby_sync',
+        players: state.players,
+        winScore: state.winScore,
+        fastMode: state.fastMode,
+        roomCode: state.roomCode
+      };
+      hostConns.forEach((conn) => {
+        if (conn && conn.open) {
+          try { conn.send(payload); } catch (e) {}
+        }
+      });
+    }
+
+    function findFreeSlot() {
+      const used = new Set(state.players.map(p => p.slot));
+      for (let s = 0; s < MAX_PLAYERS; s++) {
+        if (!used.has(s)) return s;
+      }
+      return -1;
+    }
+
+    function bindHostConn(conn) {
+      conn.on('open', () => {
+        hostConns.set(conn.peer, conn);
+        addLog(`Misafir bağlandı: ${conn.peer}`);
+        setRoomDiag('Hazır', 'Bağlı');
+        broadcastLobbySync();
+      });
+
+      conn.on('data', (data) => {
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'join') {
+          let existing = state.players.find(p => p.id === conn.peer);
+          if (!existing) {
+            const slot = findFreeSlot();
+            if (slot === -1) {
+              try { conn.send({ type: 'room_full' }); } catch (e) {}
+              return;
+            }
+            existing = {
+              id: conn.peer,
+              slot,
+              name: sanitizeName(data.name, `Oyuncu ${slot + 1}`),
+              char: CHAR_IDS.includes(data.char) ? data.char : 'peekaboo',
+              score: 0,
+              alive: true
+            };
+            state.players.push(existing);
+          } else {
+            existing.name = sanitizeName(data.name, existing.name);
+            if (CHAR_IDS.includes(data.char)) existing.char = data.char;
+          }
+          renderLobbySlots();
+          broadcastLobbySync();
+        } else if (data.type === 'nick') {
+          const p = state.players.find(pl => pl.id === conn.peer);
+          if (p) {
+            p.name = sanitizeName(data.name, p.name);
+            renderLobbySlots();
+            broadcastLobbySync();
+          }
+        } else if (data.type === 'char') {
+          const p = state.players.find(pl => pl.id === conn.peer);
+          if (p && CHAR_IDS.includes(data.char)) {
+            p.char = data.char;
+            renderLobbySlots();
+            broadcastLobbySync();
+          }
+        }
+      });
+
+      const onDrop = () => {
+        hostConns.delete(conn.peer);
+        const before = state.players.length;
+        state.players = state.players.filter(p => p.id !== conn.peer);
+        if (state.players.length !== before) {
+          addLog(`Misafir ayrıldı: ${conn.peer}`);
+          renderLobbySlots();
+          broadcastLobbySync();
+        }
+      };
+      conn.on('close', onDrop);
+      conn.on('error', onDrop);
+    }
+
+    async function startHostPeer(code) {
+      destroyNetwork();
+      clearRoomError();
+      setRoomStatus('#c48823', 'BAĞLANIYOR', 'Sinyal sunucusuna bağlanılıyor...');
+      setRoomDiag('Bağlanıyor...', 'STUN');
+      try {
+        await ensurePeerJS();
+      } catch (e) {
+        setRoomStatus('#c45742', 'HATA', 'PeerJS kütüphanesi yüklenemedi.');
+        showRoomError('Bağlantı modülü yüklenemedi. İnternet veya CDN erişimini kontrol et.', e && e.message);
+        return;
+      }
+
+      const hostPeerId = PEER_PREFIX + code;
+      addLog(`Host peer açılıyor: ${hostPeerId}`);
+      const peer = new window.Peer(hostPeerId, ICE_CONFIG);
+      netPeer = peer;
+
+      peer.on('open', (id) => {
+        addLog(`Host hazır: ${id}`);
+        setRoomStatus('#6f8a75', 'HAZIR', 'Arkadaşına oda kodunu veya davet linkini gönder.');
+        setRoomDiag('Hazır', 'STUN Aktif');
+        renderLobbySlots();
+      });
+
+      peer.on('connection', (conn) => {
+        bindHostConn(conn);
+      });
+
+      peer.on('disconnected', () => {
+        setRoomDiag('Kopuk', 'Yeniden deneniyor');
+        if (netPeer && !netPeer.destroyed) {
+          netReconnectTimer = setTimeout(() => { try { netPeer.reconnect(); } catch (e) {} }, 1500);
+        }
+      });
+
+      peer.on('error', (err) => {
+        addLog(`Host Peer hatası: ${err && err.type ? err.type : err}`);
+        if (err && err.type === 'unavailable-id') {
+          setRoomStatus('#c45742', 'KOD KULLANIMDA', 'Bu oda kodu zaten aktif. Yeni oda açılıyor...');
+          state.roomCode = generateRoomCode();
+          document.getElementById('roomTitle').textContent = `Oda: ${state.roomCode}`;
+          document.getElementById('roomCodeBox').textContent = state.roomCode;
+          document.getElementById('inviteLinkInput').value = buildInviteUrl(state.roomCode);
+          setTimeout(() => { if (state.mode === 'host' && state.phase === 'LOBBY') startHostPeer(state.roomCode); }, 400);
+        } else {
+          setRoomStatus('#c45742', 'BAĞLANTI HATASI', 'Sinyal sunucusuna bağlanılamadı.');
+          showRoomError('Host sinyal bağlantısı kurulamadı.', err && (err.type || err.message));
+        }
+      });
+    }
+
+    async function startGuestPeer(code) {
+      destroyNetwork();
+      clearRoomError();
+      state.lastJoinCode = code;
+      document.getElementById('guestConnectingBox').classList.remove('hidden');
+      document.getElementById('guestStageText').textContent = 'Sinyal sunucusuna bağlanılıyor...';
+      setRoomStatus('#c48823', 'BAĞLANIYOR', 'Host odasına bağlanılıyor...');
+      setRoomDiag('Bağlanıyor...', 'STUN');
+
+      try {
+        await ensurePeerJS();
+      } catch (e) {
+        document.getElementById('guestConnectingBox').classList.add('hidden');
+        setRoomStatus('#c45742', 'HATA', 'PeerJS yüklenemedi.');
+        showRoomError('Bağlantı modülü yüklenemedi.', e && e.message);
+        return;
+      }
+
+      const peer = new window.Peer(undefined, ICE_CONFIG);
+      netPeer = peer;
+      const hostPeerId = PEER_PREFIX + code;
+
+      const connectTimeout = setTimeout(() => {
+        if (!guestConn || !guestConn.open) {
+          document.getElementById('guestConnectingBox').classList.add('hidden');
+          setRoomStatus('#c45742', 'ZAMAN AŞIMI', 'Host bulunamadı veya yanıt vermiyor.');
+          showRoomError(`"${code}" kodlu odaya bağlanılamadı. Hostun odada açık olduğundan emin ol.`, 'TIMEOUT');
+        }
+      }, 12000);
+
+      peer.on('open', (myPeerId) => {
+        state.myId = myPeerId;
+        addLog(`Misafir peer hazır: ${myPeerId} -> ${hostPeerId}`);
+        document.getElementById('guestStageText').textContent = 'Host ile veri kanalı açılıyor...';
+        const conn = peer.connect(hostPeerId, { reliable: true, serialization: 'json' });
+        guestConn = conn;
+
+        conn.on('open', () => {
+          clearTimeout(connectTimeout);
+          addLog('Host veri kanalı açıldı');
+          document.getElementById('guestConnectingBox').classList.add('hidden');
+          setRoomStatus('#6f8a75', 'ODADA', 'Hostun maçı başlatması bekleniyor...');
+          setRoomDiag('Bağlı', 'P2P Açık');
+          const nick = sanitizeName(document.getElementById('lobbyNickInput').value || document.getElementById('nicknameInput').value, 'Misafir');
+          conn.send({ type: 'join', id: myPeerId, name: nick, char: state.myChar });
+        });
+
+        conn.on('data', (data) => {
+          if (!data || typeof data !== 'object') return;
+          if (data.type === 'lobby_sync') {
+            if (Array.isArray(data.players)) state.players = data.players;
+            if (typeof data.winScore === 'number') state.winScore = data.winScore;
+            if (typeof data.fastMode === 'boolean') state.fastMode = data.fastMode;
+            updateWinScoreUI();
+            updateFastModeUI();
+            renderLobbySlots();
+            const me = getMe();
+            if (me) updateRoomCharPreview();
+          } else if (data.type === 'room_full') {
+            document.getElementById('guestConnectingBox').classList.add('hidden');
+            setRoomStatus('#c45742', 'ODA DOLU', 'Bu oda maksimum oyuncu sayısına ulaştı.');
+            showRoomError('Oda dolu (4/4).', 'ROOM_FULL');
+          }
+        });
+
+        conn.on('close', () => {
+          clearTimeout(connectTimeout);
+          setRoomStatus('#c45742', 'BAĞLANTI KOPTU', 'Host ile bağlantı kesildi.');
+          setRoomDiag('Kopuk', '-');
+        });
+
+        conn.on('error', (err) => {
+          clearTimeout(connectTimeout);
+          addLog(`Misafir kanal hatası: ${err && err.message ? err.message : err}`);
+        });
+      });
+
+      peer.on('error', (err) => {
+        clearTimeout(connectTimeout);
+        document.getElementById('guestConnectingBox').classList.add('hidden');
+        const t = err && err.type ? err.type : 'PEER_ERROR';
+        addLog(`Misafir Peer hatası: ${t}`);
+        setRoomStatus('#c45742', 'HATA', 'Oda bulunamadı veya bağlantı reddedildi.');
+        showRoomError(
+          t === 'peer-unavailable' ? `"${code}" kodlu oda bulunamadı. Kodu kontrol et.` : 'Sinyal sunucusuna bağlanılamadı.',
+          t
+        );
+      });
+    }
+
+    // Maç Kaçta Bitsin? butonları (lobi ve oda içi)
+    document.querySelectorAll('.ws-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.mode === 'guest') return;
+        const val = Number(btn.dataset.winscore);
+        if (!val) return;
+        sfx.unlock(); sfx.click();
+        state.winScore = val;
+        updateWinScoreUI();
+        if (state.mode === 'host') broadcastLobbySync();
+      });
+    });
+
+    // Hızlı Maç butonları (lobi ve oda içi)
+    document.querySelectorAll('.fast-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.mode === 'guest') return;
+        sfx.unlock(); sfx.click();
+        state.fastMode = !state.fastMode;
+        updateFastModeUI();
+        if (state.mode === 'host') broadcastLobbySync();
+      });
+    });
+
+    // Takma ad kaydetme
+    document.getElementById('btnUpdateNick').addEventListener('click', () => {
+      sfx.unlock(); sfx.click();
+      const raw = document.getElementById('lobbyNickInput').value;
+      const clean = sanitizeName(raw, state.mode === 'host' ? 'Host' : 'Misafir');
+      state.myName = clean;
+      document.getElementById('nicknameInput').value = clean;
+      const me = getMe();
+      if (me) me.name = clean;
+      renderLobbySlots();
+      if (state.mode === 'host') {
+        broadcastLobbySync();
+      } else if (state.mode === 'guest' && guestConn && guestConn.open) {
+        try { guestConn.send({ type: 'nick', name: clean }); } catch (e) {}
+      }
+    });
+
+    // Günlük çekmecesi aç/kapa
+    const logDrawer = document.getElementById('logDrawer');
+    document.getElementById('btnToggleLogLobby').addEventListener('click', () => logDrawer.classList.toggle('hidden'));
+    document.getElementById('btnToggleLogRoom').addEventListener('click', () => logDrawer.classList.toggle('hidden'));
+    document.getElementById('btnCloseLog').addEventListener('click', () => logDrawer.classList.add('hidden'));
+
+    // Tekrar dene
+    document.getElementById('btnRetryRoom').addEventListener('click', () => {
+      sfx.unlock(); sfx.click();
+      if (state.mode === 'host') startHostPeer(state.roomCode);
+      else if (state.mode === 'guest' && state.lastJoinCode) startGuestPeer(state.lastJoinCode);
+    });
+
     const clock = new THREE.Clock();
     function loop() {
       requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-      if (state.phase === 'LOBBY') {
-        if (previewFig) { previewFig.root.visible = true; previewFig.root.rotation.y = t * 0.5; previewFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04; }
-        camera.position.set(Math.sin(t * 0.22) * 5.6, 2.2, Math.cos(t * 0.22) * 5.6); camera.lookAt(-0.9, 0.78, 0);
+      const isLobby = state.phase === 'LOBBY';
+      cornerAnchors.forEach(c => { c.grp.visible = !isLobby; });
+      obstacleMeshes.forEach(m => { m.visible = !isLobby; });
+      if (isLobby) {
+        if (previewFig) {
+          previewFig.root.visible = true;
+          previewFig.root.position.set(0, 0.05, 0);
+          previewFig.root.rotation.set(0, t * 0.5, 0);
+          previewFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04;
+        }
+        camera.position.set(Math.sin(t * 0.22) * 4.2, 1.85, Math.cos(t * 0.22) * 4.2);
+        camera.lookAt(0, 0.85, 0);
         if (roomPrevRenderer && roomPrevFig && !ui.room.classList.contains('hidden')) {
           roomPrevFig.root.rotation.y = t * 0.9;
           roomPrevFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04;
@@ -1595,7 +1946,20 @@
       renderer.render(scene, camera);
     }
 
-    window.addEventListener('load', () => { updateWinScoreUI(); updateFastModeUI(); applyFittedCameraInstant(); loop(); });
+    window.addEventListener('load', () => {
+      updateWinScoreUI();
+      updateFastModeUI();
+      applyFittedCameraInstant();
+      loop();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = sanitizeCode(params.get('room'));
+        if (roomParam && roomParam.length >= 4) {
+          document.getElementById('joinCodeInput').value = roomParam;
+          document.getElementById('btnJoinRoom').click();
+        }
+      } catch (e) {}
+    });
   </script>
 </body>
 </html>
