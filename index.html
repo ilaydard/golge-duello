@@ -977,45 +977,73 @@
       shieldHalo.visible = false; root.add(shieldHalo);
       const accent = matOpaque(slotHex);
       if (charId === 'peekaboo') {
-        const lavender = matOpaque(0xa88ad8, { roughness: 0.78 });
-        const leafMat = matOpaque(0x9bc472, { roughness: 0.76 });
-        const cheekMat = matOpaque(0xee8f9c, { roughness: 0.72 });
-        const eyeMat = matOpaque(0x2e2924, { roughness: 0.35 });
+        const lavender = new THREE.MeshStandardMaterial({ color: 0xa88ad8, roughness: 0.72, metalness: 0.0 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x8fbe63, roughness: 0.68, metalness: 0.0 });
+        const stemMat = new THREE.MeshStandardMaterial({ color: 0x76a84c, roughness: 0.72, metalness: 0.0 });
+        const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf093a2, roughness: 0.65, metalness: 0.0 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x261f2d, roughness: 0.2, metalness: 0.05 });
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const starMat = new THREE.MeshStandardMaterial({ color: 0xffd86f, roughness: 0.45, metalness: 0.1, emissive: 0x5c4200, emissiveIntensity: 0.18 });
 
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 20), lavender);
-        puff.scale.set(1.06, 1.0, 0.96);
-        puff.position.y = 0.86;
+        // Tombul lavanta gövde
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.54, 28, 24), lavender);
+        puff.scale.set(1.08, 0.98, 0.96);
+        puff.position.y = 0.72;
+        puff.castShadow = true;
         bodyGroup.add(puff);
 
-        // Yumuşak yanaklar ve gözler
+        // Gözler, parlama noktaları, pembe yanaklar, tatlı ayaklar ve minik kollar
         [-1, 1].forEach(s => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), eyeMat);
-          eye.position.set(s * 0.21, 0.96, 0.54);
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 14), eyeMat);
+          eye.scale.set(0.95, 1.12, 0.65);
+          eye.position.set(s * 0.18, 0.80, 0.48);
           bodyGroup.add(eye);
 
-          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), cheekMat);
-          cheek.scale.set(1.25, 0.75, 0.5);
-          cheek.position.set(s * 0.33, 0.84, 0.51);
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), shineMat);
+          shine.position.set(s * 0.18 - 0.02, 0.835, 0.53);
+          bodyGroup.add(shine);
+
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), cheekMat);
+          cheek.scale.set(1.28, 0.72, 0.4);
+          cheek.position.set(s * 0.295, 0.69, 0.455);
           bodyGroup.add(cheek);
 
-          // Küçük ayaklar
-          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), lavender);
-          foot.scale.set(1.05, 0.72, 1.25);
-          foot.position.set(s * 0.24, 0.14, 0.12);
+          const foot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), lavender);
+          foot.scale.set(1.05, 0.72, 1.28);
+          foot.position.set(s * 0.21, 0.13, 0.09);
+          foot.castShadow = true;
           bodyGroup.add(foot);
+
+          const arm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), lavender);
+          arm.scale.set(0.92, 1.35, 0.85);
+          arm.position.set(s * 0.52, s === -1 ? 0.86 : 0.68, 0.08);
+          arm.rotation.z = s === -1 ? 0.65 : -0.45;
+          bodyGroup.add(arm);
         });
 
+        // Gülen ağız
+        const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 10, 18, Math.PI), eyeMat);
+        smile.position.set(0, 0.70, 0.50);
+        smile.rotation.z = Math.PI;
+        bodyGroup.add(smile);
+
+        // Sol elde tutulan minik sarı yıldız (Peekaboo aksesuarı)
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), starMat);
+        star.scale.set(1.0, 1.0, 0.45);
+        star.position.set(0.64, 0.52, 0.18);
+        bodyGroup.add(star);
+
         // Tepedeki iki yapraklı filiz
-        headGroup.position.set(0, 1.46, 0);
+        headGroup.position.set(0, 1.22, 0);
         bodyGroup.add(headGroup);
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.26, 8), leafMat);
-        stem.position.y = 0.12;
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, 0.22, 10), stemMat);
+        stem.position.y = 0.11;
         headGroup.add(stem);
         [-1, 1].forEach(s => {
-          const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), leafMat);
-          leaf.scale.set(1.35, 0.42, 0.75);
-          leaf.position.set(s * 0.17, 0.24, 0);
-          leaf.rotation.z = s * -0.45;
+          const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), leafMat);
+          leaf.scale.set(1.42, 0.36, 0.78);
+          leaf.position.set(s * 0.155, 0.22, 0);
+          leaf.rotation.z = s * -0.42;
           headGroup.add(leaf);
         });
       } else {
@@ -1077,8 +1105,8 @@
 
       roomPrevScene = new THREE.Scene();
       roomPrevCam = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
-      roomPrevCam.position.set(0, 1.45, 3.8);
-      roomPrevCam.lookAt(0, 0.85, 0);
+      roomPrevCam.position.set(0, 1.25, 3.4);
+      roomPrevCam.lookAt(0, 0.72, 0);
 
       roomPrevScene.add(new THREE.HemisphereLight(0xfffcf5, 0xcab99f, 1.0));
       const rSun = new THREE.DirectionalLight(0xfff3dc, 1.15);
@@ -1185,7 +1213,7 @@
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       if (state.phase === 'LOBBY') {
         if (previewFig) { previewFig.root.visible = true; previewFig.root.rotation.y = t * 0.5; previewFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04; }
-        camera.position.set(Math.sin(t * 0.25) * 4.6, 2.7, Math.cos(t * 0.25) * 4.6); camera.lookAt(-2.2, 1.05, 0);
+        camera.position.set(Math.sin(t * 0.22) * 5.6, 2.2, Math.cos(t * 0.22) * 5.6); camera.lookAt(-0.9, 0.78, 0);
         if (roomPrevRenderer && roomPrevFig && !ui.room.classList.contains('hidden')) {
           roomPrevFig.root.rotation.y = t * 0.9;
           roomPrevFig.bodyGroup.position.y = Math.sin(t * 2.5) * 0.04;
